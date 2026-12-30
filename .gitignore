@@ -1,0 +1,8 @@
+dados/
+build/
+saida/
+__pycache__/
+*.mp4
+.venv/
+previa.jpg
+*:Zone.Identifier

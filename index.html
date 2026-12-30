@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Retrospectiva de voos em vídeo</title>
+<meta name="description" content="Copie o prompt e crie com o Claude um vídeo vertical com os seus voos do ano.">
+<meta name="theme-color" content="#070b14">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Retrospectiva de voos em vídeo">
+<meta property="og:description" content="Copie o prompt e crie com o Claude um vídeo vertical com os seus voos do ano.">
+<meta property="og:url" content="https://iagoassis21.github.io/flight-recap/">
+<meta property="og:image" content="https://iagoassis21.github.io/flight-recap/exemplo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd23f'/%3E%3Cpath d='M7 23Q12 9 25 9' fill='none' stroke='%23070b14' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='7' cy='23' r='3' fill='%23070b14'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: dark; --fundo: #070b14; --painel: #101827; --linha: #243149; --texto: #f2f5fa; --suave: #aab7cb; --rota: #ffd23f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 400 1.0625rem/1.6 Inter, system-ui, sans-serif; }
+.coluna, footer { width: min(100% - 2.5rem, 44rem); margin-inline: auto; }
+h1 { margin: 3.5rem 0 1rem; font-size: clamp(2.25rem, 9vw, 3.75rem); font-weight: 800; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
+h2 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+section { margin-top: 3.5rem; }
+p { margin: 0 0 1rem; }
+.intro { color: var(--suave); font-size: 1.1875rem; max-width: 34rem; margin-bottom: 1.75rem; }
+a { color: var(--rota); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #6fd0ff; outline-offset: 3px; }
+button { min-height: 3.25rem; padding: .75rem 1.5rem; border: 0; border-radius: .75rem; background: var(--rota); color: #11141b; font: 600 1.0625rem Inter, system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #ffdf70; }
+.quadros { display: flex; gap: .75rem; width: 100%; margin: 2.5rem 0 0; padding: 0 max(1.25rem, 50% - 31rem); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.quadros::-webkit-scrollbar { display: none; }
+.quadros div { flex: 1 0 13rem; aspect-ratio: 480 / 853; border-radius: .75rem; background: url(exemplo.jpg) 0 0 / 400% 100%; scroll-snap-align: center; }
+.quadros div:nth-child(2) { background-position-x: 33.333%; }
+.quadros div:nth-child(3) { background-position-x: 66.667%; }
+.quadros div:nth-child(4) { background-position-x: 100%; }
+.legenda { margin-top: .75rem; color: var(--suave); font-size: .9375rem; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.topo h2 { margin: 0; }
+pre { margin: 0; padding: 1.25rem; border: 1px solid var(--linha); border-radius: .75rem; background: var(--painel); font: 400 .9375rem/1.65 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { border-radius: .25rem; background: rgb(255 210 63 / .16); color: var(--rota); }
+ol, ul { margin: 0; padding-left: 1.4rem; }
+li { margin-bottom: .6rem; padding-left: .25rem; }
+li::marker { color: var(--rota); font-weight: 600; }
+footer { margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); color: var(--suave); font-size: .9375rem; }
+</style>
+</head>
+<body>
+<main>
+<div class="coluna">
+<h1>Seus voos do ano em um vídeo</h1>
+<p class="intro">Copie o prompt, cole no Claude e receba um vídeo vertical com um globo 3D, suas rotas e o total de quilômetros.</p>
+<button type="button" data-copiar>Copiar o prompt</button>
+</div>
+<div class="quadros" role="img" tabindex="0" aria-label="Quatro quadros de um vídeo de exemplo: três voos sobre o globo e o resumo final com 59 mil km, 11 voos, 7 aeroportos e 5 países"><div></div><div></div><div></div><div></div></div>
+<div class="coluna">
+<p class="legenda">Quadros de um vídeo gerado com voos fictícios.</p>
+
+<section>
+<h2>Como usar</h2>
+<ol>
+<li>Copie o prompt e cole em uma conversa no <a href="https://claude.ai">Claude</a> que possa executar código e criar arquivos.</li>
+<li>Troque o que está entre <mark>[colchetes]</mark>.</li>
+<li>Informe seus voos: conecte o Gmail e a Google Agenda, anexe prints ou digite uma lista.</li>
+<li>Confira a lista de voos antes de aprovar o vídeo.</li>
+<li>Peça ajustes até ficar do seu jeito. O resultado muda a cada vez.</li>
+</ol>
+</section>
+
+<section>
+<div class="topo"><h2 id="prompt">Prompt</h2><button type="button" data-copiar>Copiar o prompt</button></div>
+<pre id="texto" tabindex="0" aria-labelledby="prompt">Crie um vídeo com a retrospectiva dos meus voos de <mark>[ANO]</mark> para eu postar no Instagram.
+
+VOOS
+- Procure meus voos no Gmail e na Google Agenda. <mark>[Ou: use os prints anexados / use a lista abaixo.]</mark>
+- Inclua as conexões, cada trecho como um voo separado.
+- Desconsidere voos cancelados e use o voo remarcado no lugar.
+- Em voos compartilhados (codeshare), considere a companhia que operou o voo.
+- Antes de criar o vídeo, me mostre a lista com data, número do voo, origem e destino, e diga o que você não conseguiu confirmar.
+
+FORMATO
+- Vertical, 1080x1920, 30 fps, MP4.
+- Cerca de <mark>[30]</mark> segundos.
+- Sem som, porque vou colocar a música no Instagram.
+- Sem título no topo. Deixe os textos longe das áreas cobertas pela interface do Instagram.
+
+GLOBO
+- Globo 3D realista com imagens de satélite de uso livre, como o Blue Marble da NASA, em alta resolução.
+- Câmera inclinada, mostrando a curvatura da Terra e um brilho de atmosfera.
+- Aproxime nos voos curtos e afaste nos voos longos.
+- Durante cada voo, deixe a câmera quase parada, para o avião atravessar a tela.
+- Destaque o contorno do país quando eu chegar nele.
+
+ROTAS E AVIÃO
+- O avião deve ficar sempre na ponta da linha, do começo ao fim de cada trecho.
+- Linha em arco sobre o globo, com uma cor por viagem, e o trajeto que falta pontilhado.
+- Modele os aviões em 3D, com formato e cores de acordo com a companhia, sem usar logotipos.
+- Use o modelo que aparece na reserva de cada voo. Se não aparecer, use um que a companhia opere nessa distância e me diga quais você escolheu assim. Exemplos:
+  - LATAM: A320 nos voos curtos e Boeing 787 nos longos
+  - GOL: Boeing 737
+  - Azul: Embraer E2 ou A320 nos voos curtos e A330 nos longos
+  - TAP: A320 nos voos curtos e A330 nos longos
+  - American Airlines: Boeing 737 ou A320 nos voos curtos e Boeing 777 ou 787 nos longos
+  - Japan Airlines: Boeing 737 nos voos curtos e A350 nos longos
+  - <mark>[outra companhia]</mark>: <mark>[modelo]</mark>
+
+TEXTOS
+- Em cada aeroporto, uma etiqueta com a bandeira do país, a sigla IATA e a cidade.
+- Embaixo, o mês, o número do voo ("voo 5 de 23") e um contador de km.
+- No final, um resumo com km totais, voltas ao redor da Terra, voos, aeroportos e países.
+
+PRIVACIDADE
+- Não mostre código de reserva, número de fidelidade, hotel nem outros dados pessoais.
+
+REVISÃO
+- Antes de entregar, confira quadros de todos os voos: o avião está na linha? As etiquetas estão legíveis? Os números batem com a lista?</pre>
+</section>
+
+<section>
+<h2>Antes de postar</h2>
+<ul>
+<li>Veja se não aparece código de reserva, número de fidelidade ou outro dado pessoal.</li>
+<li>Confira se os textos não ficam embaixo dos botões do Instagram.</li>
+</ul>
+</section>
+
+<section>
+<h2>Prefere usar o código?</h2>
+<p>O repositório tem um gerador pronto em Python: você preenche seus voos em um arquivo e cria o vídeo no computador. <a href="https://github.com/iagoassis21/flight-recap#com-o-código">Ver o código no GitHub</a></p>
+</section>
+</div>
+</main>
+<footer>Feito por Iago Gonçalves: <a href="https://www.instagram.com/iago_gonsalves/">Instagram</a> e <a href="https://github.com/iagoassis21">GitHub</a>. Imagens de satélite: NASA Blue Marble. Projeto sem ligação com as companhias aéreas.</footer>
+<div id="aviso" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<script>
+const texto = document.getElementById("texto"), aviso = document.getElementById("aviso");
+const botoes = document.querySelectorAll("[data-copiar]");
+let espera;
+
+function selecionar() {
+  const s = getSelection(), r = document.createRange();
+  r.selectNodeContents(texto);
+  s.removeAllRanges();
+  s.addRange(r);
+}
+
+// Navegadores dentro de apps, como o do Instagram, podem bloquear a área de transferência.
+function copiarAntigo() {
+  const c = document.createElement("textarea");
+  c.value = texto.textContent;
+  c.readOnly = true;
+  c.style.cssText = "position:fixed;top:0;opacity:0;font-size:16px";
+  document.body.append(c);
+  c.select();
+  c.setSelectionRange(0, c.value.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  c.remove();
+  return ok;
+}
+
+async function copiar(botao) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(texto.textContent); ok = true; } catch { ok = copiarAntigo(); }
+  if (!ok) { selecionar(); texto.scrollIntoView({ block: "start" }); }
+  const msg = ok ? "Prompt copiado" : "Texto selecionado: copie";
+  botao.textContent = aviso.textContent = msg;
+  clearTimeout(espera);
+  espera = setTimeout(() => { botoes.forEach(b => b.textContent = "Copiar o prompt"); aviso.textContent = ""; }, 3000);
+}
+botoes.forEach(b => b.addEventListener("click", () => copiar(b)));
+</script>
+</body>
+</html>
