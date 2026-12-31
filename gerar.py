@@ -78,6 +78,8 @@ def main():
     rot = Roteiro(o.voos)
     preparar_regioes(rot)
     print(f"{len(rot.trechos)} trechos, {rot.km:,.0f} km, {rot.n / FPS:.0f} segundos".replace(",", "."))
+    if rot.sem_cores:
+        print("Sem cores definidas, o avião sai branco: " + ", ".join(rot.sem_cores) + ". Informe no campo companhias.")
     if o.previa:
         d = Desenho(rot)
         ims = [cv2.resize(d.quadro(i)[:, :, :3], (360, 640), interpolation=cv2.INTER_AREA)

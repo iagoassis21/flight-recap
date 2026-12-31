@@ -1,6 +1,6 @@
 # Retrospectiva de voos em vídeo ✈️
 
-Prompt para criar com o [Claude](https://claude.ai) um vídeo vertical com as suas viagens do ano: um globo 3D com imagens de satélite, as siglas dos aeroportos, um avião, trem ou carro seguindo cada rota e pontos turísticos em 3D.
+Prompt para criar com o [Claude](https://claude.ai) um vídeo vertical com as suas viagens do ano: um globo 3D com imagens de satélite, as siglas dos aeroportos, um avião, trem, carro, navio, helicóptero ou balão seguindo cada rota e pontos turísticos em 3D.
 
 **[Abrir a página com o botão de copiar o prompt](https://iagoassis21.github.io/flight-recap/)**
 
@@ -21,12 +21,12 @@ O vídeo é gerado por código, sem app de edição. Há dois jeitos de fazer o 
   - Gmail e Google Agenda conectados ao Claude
   - prints de um app de voos
   - uma lista digitada por você
-- Os trechos de trem e carro, que não costumam estar no e-mail: escreva no próprio prompt
+- Os trechos em outros transportes, que não costumam estar no e-mail
 
 ## Como usar
 
-1. Copie o prompt abaixo.
-2. Troque o que está entre `[colchetes]`.
+1. Copie o prompt abaixo e cole em uma conversa nova. A conversa anônima não serve, porque não executa código.
+2. Se quiser, troque o que está entre `[colchetes]`. O que você deixar, o Claude pergunta.
 3. Se tiver, anexe prints dos seus voos ou um vídeo de referência.
 4. Confira a lista de voos antes de aprovar o vídeo.
 5. Peça ajustes até ficar do seu jeito.
@@ -42,12 +42,18 @@ COMO FAZER
 - Se não conseguir acessar o repositório, me avise e explique como liberar o acesso, antes de tentar de outro jeito.
 - As instruções abaixo dizem o que eu quero no vídeo. O gerador já faz a maior parte.
 
+PERGUNTAS
+- O que ainda estiver entre [colchetes] eu não preenchi: é só exemplo. Me pergunte antes de começar.
+- Se você tiver como mostrar caixas de opções para eu clicar, use. Se não tiver, faça uma lista curta e numerada.
+- Pergunte só o que faltar: o ano, de onde tirar os voos, se tive trechos em outros transportes e a duração do vídeo.
+- Com a lista de voos pronta, sugira pontos turísticos das cidades por onde passei, também em caixas de opções, e me deixe escrever outros.
+
 VOOS
 - Procure meus voos no Gmail e na Google Agenda. [Ou: use os prints anexados / use a lista abaixo.]
 - Inclua as conexões, cada trecho como um voo separado.
 - Desconsidere voos cancelados e use o voo remarcado no lugar.
 - Em voos compartilhados (codeshare), considere a companhia que operou o voo.
-- Inclua também meus trechos de trem e carro: [Paris para Londres de trem-bala, Rio de Janeiro para São Paulo de carro / nenhum]
+- Inclua também meus trechos em outros transportes: [Paris para Londres de trem-bala, Santos para o Rio de Janeiro de navio, passeio de balão na Capadócia / nenhum]
 - Antes de criar o vídeo, me mostre a lista com data, número do voo, origem e destino, e diga o que você não conseguiu confirmar.
 
 FORMATO
@@ -59,7 +65,7 @@ FORMATO
 GLOBO
 - Globo 3D realista com imagens de satélite de uso livre, como o Blue Marble da NASA, em alta resolução.
 - Câmera inclinada, mostrando a curvatura da Terra e um brilho de atmosfera.
-- Aproxime nos trechos curtos e afaste nos longos. Em viagens de trem e carro, chegue bem mais perto.
+- Aproxime nos trechos curtos e afaste nos longos. Nos trechos curtos em outros transportes, chegue bem mais perto.
 - Durante cada voo, deixe a câmera quase parada, para o avião atravessar a tela.
 - Destaque o contorno do país quando eu chegar nele.
 
@@ -76,26 +82,27 @@ ROTAS E AVIÃO
   - Japan Airlines: Boeing 737 nos voos curtos e A350 nos longos
   - [outra companhia]: [modelo]
 
-TREM E CARRO
-- Use um trem-bala, um trem comum ou um carro em 3D no lugar do avião, conforme o trecho.
-- O caminho fica rente ao chão, sem arco alto, com aparência de trilho ou de estrada.
+OUTROS TRANSPORTES
+- Use um trem-bala, trem, carro, navio, helicóptero ou balão em 3D no lugar do avião, conforme o trecho.
+- Trem, carro e navio vão rentes ao chão ou à água, sem arco. O navio contorna a costa, sem passar por cima da terra.
+- Passeio de balão ou helicóptero que sai e volta para o mesmo lugar vira uma volta sobre a cidade.
 - Se a cidade não tiver aeroporto, mostre só a bandeira e o nome.
 
 PONTOS TURÍSTICOS
 - Na primeira vez que eu chegar em cada uma destas cidades, mostre os pontos turísticos dela em 3D, em pé sobre o mapa, por pouco mais de 1 segundo: [Paris: Torre Eiffel; Rio de Janeiro: Cristo Redentor e Maracanã]
-- Eles crescem, giram devagar e somem antes do próximo trecho. Se forem dois na mesma cidade, ficam lado a lado. Não repita quando eu voltar à cidade.
+- Eles crescem, giram devagar e somem antes do próximo trecho. Se forem dois ou mais na mesma cidade, ficam juntos, em tamanho que caiba na tela. Não repita quando eu voltar à cidade.
 - Se o repositório não tiver algum deles, modele no mesmo estilo e me mostre uma imagem antes de gerar o vídeo.
 
 TEXTOS
 - Em cada aeroporto, uma etiqueta com a bandeira do país, a sigla IATA e a cidade.
-- Embaixo, o mês, o número do voo ("voo 5 de 23") ou o tipo do trecho ("trem-bala") e um contador de km.
-- No final, um resumo com km totais, voltas ao redor da Terra, voos, trechos por terra, aeroportos e países.
+- Embaixo, o mês, o número do voo ("voo 5 de 23") ou o transporte ("trem-bala") e um contador de km.
+- No final, um resumo com km totais, voltas ao redor da Terra, voos, outros trechos, aeroportos e países.
 
 PRIVACIDADE
 - Não mostre código de reserva, número de fidelidade, hotel nem outros dados pessoais.
 
 REVISÃO
-- Antes de entregar, confira quadros de todos os trechos: o avião, trem ou carro está na linha? Os pontos turísticos aparecem uma vez só? As etiquetas estão legíveis? Os números batem com a lista?
+- Antes de entregar, confira quadros de todos os trechos: o avião ou outro transporte está na linha? Os pontos turísticos aparecem uma vez só? As etiquetas estão legíveis? Os números batem com a lista?
 ```
 
 ## Ajustes que valem pedir
@@ -103,7 +110,7 @@ REVISÃO
 - "Deixe o vídeo mais curto."
 - "Mude as cores das rotas."
 - "Troque o avião do trecho [GRU–LAX] por um [787-9]."
-- "Mostre o [Coliseu] quando eu chegar em [Roma]."
+- "Mostre a [Sagrada Família] quando eu chegar em [Barcelona]."
 - "Use este vídeo como referência de estilo."
 
 # Com o código
@@ -140,19 +147,23 @@ Edite o `voos.json`. O arquivo do repositório traz viagens fictícias, só como
 | `lugares` | Cidades sem aeroporto, com `lat`, `lon` e `pais` (sigla de duas letras). Use o nome da cidade em `de` e `para`. |
 | `pontos` | Pontos turísticos de cada cidade: `"CDG": "paris"` ou, para mais de um, `"GIG": ["rio", "sao_januario"]`. Aparecem uma vez, na primeira chegada. |
 | `companhias` | Opcional. Cores de uma companhia que não está na lista abaixo, ou para trocar as de uma que está: `cauda`, `detalhe` e `motor`. |
-| `voos` | Lista em ordem, com `data`, `de`, `para`, `companhia` e `aviao`. Em trechos por terra, use `tipo` no lugar de `companhia` e `aviao`. |
+| `voos` | Lista em ordem, com `data`, `de`, `para`, `companhia` e `aviao`. Em outros transportes, use `tipo` no lugar de `companhia` e `aviao`. |
 
 O campo `aviao` é opcional. Sem ele, o código escolhe um modelo que a companhia costuma usar: um em voos de até 5.000 km e outro nos mais longos.
 
-### Trem e carro
+### Outros transportes
 
-O campo `tipo` aceita `trem-bala`, `trem` e `carro`. Sem ele, o trecho é um voo.
+O campo `tipo` aceita `trem-bala`, `trem`, `carro`, `navio`, `helicóptero` e `balão`. Sem ele, o trecho é um voo.
 
 ```json
-{"data": "2026-04-09", "de": "CDG", "para": "Londres", "tipo": "trem-bala"}
+{"data": "2026-04-09", "de": "CDG", "para": "Londres", "tipo": "trem-bala"},
+{"data": "2026-01-03", "de": "Santos", "para": "GIG", "tipo": "navio", "via": [[-24.4, -45.6], [-23.6, -43.6]]},
+{"data": "2026-06-09", "de": "Capadócia", "para": "Capadócia", "tipo": "balão", "km": 12}
 ```
 
-A distância por terra também é em linha reta, e entra no total de km.
+- `via`: pontos do caminho, em latitude e longitude. Use para o navio contornar a costa.
+- `km`: opcional. Sem ele, a distância é em linha reta ou, com `via`, a do caminho desenhado.
+- Passeio de balão ou helicóptero: repita a cidade em `de` e `para`. Ele dá uma volta sobre a cidade, e só soma km se você informar.
 
 ### Pontos turísticos
 
@@ -160,17 +171,30 @@ A distância por terra também é em linha reta, e entra no total de km.
 | --- | --- |
 | `paris` | Torre Eiffel |
 | `londres` | Big Ben e o Parlamento |
+| `roma` | Coliseu |
+| `nova_york` | Estátua da Liberdade |
+| `gize` | Pirâmides de Gizé e a Esfinge |
+| `agra` | Taj Mahal |
+| `sydney` | Ópera de Sydney |
+| `burj_khalifa` | Burj Khalifa, em Dubai |
+| `chichen_itza` | Pirâmide de Kukulcán |
+| `buenos_aires` | Obelisco |
 | `toquio` | Torre de Tóquio |
+| `disney` | Castelo da Cinderela, da Disneyland de Tóquio |
 | `kyoto` | Portais do santuário Fushimi Inari |
 | `osaka` | Castelo de Osaka |
+| `universal` | Globo da Universal Studios Japan |
 | `rio` | Cristo Redentor |
+| `maracana` | Estádio do Maracanã |
+| `catedral_rio` | Catedral de São Sebastião |
 | `sao_januario` | Estádio de São Januário |
 | `porto_alegre` | Usina do Gasômetro |
+| `catedral_porto_alegre` | Catedral Madre de Deus |
 | `arena_gremio` | Arena do Grêmio |
 | `curitiba` | Estufa do Jardim Botânico |
 | `arena_baixada` | Arena da Baixada |
 
-Cada cidade acrescenta cerca de 1,2 segundo ao vídeo, ou 1,6 com dois pontos. Para criar outro, escreva uma função em `src/pontos.py`, inclua no dicionário `PONTOS` e confira com `python gerar.py --ponto codigo`.
+Cada cidade acrescenta cerca de 1,2 segundo ao vídeo, mais 0,4 por ponto extra na mesma cidade. A partir de três pontos, os primeiros da lista ficam atrás: deixe ali os mais altos. Para criar outro, escreva uma função em `src/pontos.py`, inclua no dicionário `PONTOS` e confira com `python gerar.py --ponto codigo`.
 
 ### Modelos de avião
 
@@ -241,7 +265,7 @@ Se o seu repositório for público, lembre que o `voos.json` mostra onde você e
 | Arquivo | O que faz |
 | --- | --- |
 | `index.html` | Página do prompt. Ao mudar o prompt aqui, mude lá também |
-| `pagina/` | Vídeo de exemplo e modelos 3D usados pela página |
+| `pagina/` | Vídeo de exemplo, ícone, modelos 3D e mapa do fundo usados pela página |
 | `gerar.py` | Gera a prévia e o vídeo |
 | `companhias.json` | Cores e modelos de cada companhia |
 | `CLAUDE.md` | Passo a passo que o Claude segue quando você usa o prompt |
@@ -249,13 +273,13 @@ Se o seu repositório for público, lembre que o `voos.json` mostra onde você e
 | `preparar.py` | Monta o globo na primeira execução |
 | `src/roteiro.py` | Lê os voos e define o tempo e a câmera |
 | `src/desenho.py` | Desenha rotas, etiquetas e textos |
-| `src/avioes.py` e `src/veiculos.py` | Modelos 3D dos aviões, trens e carro |
+| `src/avioes.py` e `src/veiculos.py` | Modelos 3D dos aviões e dos outros transportes |
 | `src/pontos.py` | Pontos turísticos em 3D |
 | `src/globo.c` e `src/aviao.c` | Partes pesadas, em C |
 
 # Antes de postar
 
-- A distância é calculada em linha reta entre as cidades, então o percurso de verdade é maior, principalmente de trem e carro.
+- A distância é calculada em linha reta entre as cidades, então o percurso de verdade é maior, principalmente por terra e por mar.
 - Com o prompt, o resultado muda a cada execução. Espere pedir alguns ajustes.
 - Confira se nenhum dado pessoal aparece no vídeo nem nos arquivos que você publicar.
 

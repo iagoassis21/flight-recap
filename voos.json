@@ -1,23 +1,38 @@
 {
   "ano": 2026,
-  "casa": "GRU",
-  "velocidade": 1.0,
-  "nomes": {"CDG": "Paris", "EZE": "Buenos Aires", "GIG": "Rio de Janeiro", "GRU": "São Paulo", "SSA": "Salvador"},
+  "casa": "REC",
+  "velocidade": 1.1,
+  "nomes": {"ASR": "Kayseri", "CAI": "Cairo", "DXB": "Dubai", "FCO": "Roma", "FEN": "Fernando de Noronha", "GIG": "Rio de Janeiro", "GRU": "São Paulo", "JFK": "Nova York", "LAX": "Los Angeles", "REC": "Recife", "SYD": "Sydney"},
   "lugares": {
-    "Londres": {"lat": 51.5319, "lon": -0.1263, "pais": "GB"}
+    "Santos": {"lat": -23.98, "lon": -46.3, "pais": "BR"},
+    "Búzios": {"lat": -22.75, "lon": -41.88, "pais": "BR"},
+    "Capadócia": {"lat": 38.64, "lon": 34.83, "pais": "TR"},
+    "Nápoles": {"lat": 40.84, "lon": 14.25, "pais": "IT"}
   },
-  "pontos": {"CDG": "paris", "Londres": "londres", "GIG": "rio"},
-  "companhias": {},
+  "pontos": {"FCO": "roma", "CAI": "gize", "DXB": "burj_khalifa", "SYD": "sydney", "JFK": "nova_york", "GIG": ["rio", "catedral_rio", "maracana"]},
+  "companhias": {
+    "Voa Fictícia": {"cauda": "#7A1FA2", "detalhe": "#FFC107", "motor": "#7A1FA2"}
+  },
   "voos": [
-    {"data": "2026-01-10", "de": "GRU", "para": "SSA", "companhia": "GOL", "aviao": "B737"},
-    {"data": "2026-01-17", "de": "SSA", "para": "GRU", "companhia": "GOL", "aviao": "B737"},
-    {"data": "2026-04-05", "de": "GRU", "para": "CDG", "companhia": "Air France", "aviao": "A350"},
-    {"data": "2026-04-09", "de": "CDG", "para": "Londres", "tipo": "trem-bala"},
-    {"data": "2026-04-14", "de": "Londres", "para": "CDG", "tipo": "trem-bala"},
-    {"data": "2026-04-16", "de": "CDG", "para": "GRU", "companhia": "Air France", "aviao": "A350"},
-    {"data": "2026-07-11", "de": "GRU", "para": "EZE", "companhia": "Aerolíneas Argentinas", "aviao": "B737"},
-    {"data": "2026-07-18", "de": "EZE", "para": "GRU", "companhia": "Aerolíneas Argentinas", "aviao": "B737"},
-    {"data": "2026-10-09", "de": "GRU", "para": "GIG", "companhia": "Azul", "aviao": "E2"},
-    {"data": "2026-10-12", "de": "GIG", "para": "GRU", "tipo": "carro"}
+    {"data": "2026-01-10", "de": "REC", "para": "FEN", "companhia": "Voa Fictícia", "aviao": "E2"},
+    {"data": "2026-01-14", "de": "FEN", "para": "REC", "companhia": "Voa Fictícia", "aviao": "E2"},
+    {"data": "2026-02-13", "de": "REC", "para": "GRU", "companhia": "Azul"},
+    {"data": "2026-02-14", "de": "GRU", "para": "Santos", "tipo": "carro"},
+    {"data": "2026-02-15", "de": "Santos", "para": "Búzios", "tipo": "navio", "via": [[-24.4, -45.4], [-23.6, -42.6], [-23.1, -41.7]]},
+    {"data": "2026-02-18", "de": "Búzios", "para": "GIG", "tipo": "helicóptero"},
+    {"data": "2026-02-20", "de": "GIG", "para": "REC", "companhia": "GOL"},
+    {"data": "2026-06-01", "de": "REC", "para": "FCO", "companhia": "ITA Airways"},
+    {"data": "2026-06-04", "de": "FCO", "para": "Nápoles", "tipo": "trem-bala"},
+    {"data": "2026-06-05", "de": "Nápoles", "para": "FCO", "tipo": "trem-bala"},
+    {"data": "2026-06-06", "de": "FCO", "para": "CAI", "companhia": "EgyptAir"},
+    {"data": "2026-06-09", "de": "CAI", "para": "ASR", "companhia": "Turkish Airlines"},
+    {"data": "2026-06-09", "de": "ASR", "para": "Capadócia", "tipo": "carro"},
+    {"data": "2026-06-10", "de": "Capadócia", "para": "Capadócia", "tipo": "balão", "km": 15},
+    {"data": "2026-06-11", "de": "Capadócia", "para": "ASR", "tipo": "carro"},
+    {"data": "2026-06-12", "de": "ASR", "para": "DXB", "companhia": "Emirates"},
+    {"data": "2026-06-14", "de": "DXB", "para": "SYD", "companhia": "Emirates", "aviao": "B777"},
+    {"data": "2026-06-20", "de": "SYD", "para": "LAX", "companhia": "Qantas", "aviao": "B787"},
+    {"data": "2026-06-22", "de": "LAX", "para": "JFK", "companhia": "Delta"},
+    {"data": "2026-06-26", "de": "JFK", "para": "REC", "companhia": "Azul"}
   ]
 }

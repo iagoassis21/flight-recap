@@ -1,4 +1,4 @@
-"""Exporta os modelos 3D para a página: gera pagina/modelos.bin.
+"""Exporta para a página os modelos 3D (pagina/modelos.bin) e o mapa do fundo (pagina/terra.jpg).
 
 Rode de novo se mudar src/pontos.py, src/veiculos.py ou src/avioes.py.
 Formato: tamanho do cabeçalho (uint32), cabeçalho em JSON, vértices (posição, normal e cor, 12 bytes) e índices (uint16).
@@ -9,20 +9,25 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(RAIZ), str(RAIZ / "src")]
 
+import cv2
 import numpy as np
 
-import avioes, pontos
+import avioes, pontos, preparar
 
 LATAM = (("cauda", "#2A14B4"), ("detalhe", "#ED1650"), ("motor", "#F1F3F7"))
-VEICULOS = {"aviao": ("B787", LATAM), "trem_bala": ("TREM_BALA", ()), "carro": ("CARRO", ())}
+VEICULOS = {"aviao": ("B787", LATAM), "trem_bala": ("TREM_BALA", ()), "carro": ("CARRO", ()),
+            "navio": ("NAVIO", ()), "helicoptero": ("HELICOPTERO_0", ())}
 
-PONTOS = ("paris", "londres", "rio", "toquio", "kyoto", "curitiba")  # os que aparecem na página
+PONTOS = ("paris", "londres", "rio", "kyoto", "roma", "nova_york", "gize", "agra", "sydney", "chichen_itza", "buenos_aires", "curitiba", "balao")  # os que aparecem na página
 
 
 def pecas():
     for nome in PONTOS:
         P, N, C, _ = pontos.malha(nome)
-        yield nome, P.reshape(-1, 3), np.repeat(N, 3, 0), np.repeat(C, 3, 0), np.arange(len(P) * 3)
+        V = P.reshape(-1, 3)
+        if nome == "balao":  # na página, gira em torno do meio, como os veículos
+            V = (V - (V.max(0) + V.min(0)) / 2) * .95
+        yield nome, V, np.repeat(N, 3, 0), np.repeat(C, 3, 0), np.arange(len(P) * 3)
     for nome, (modelo, pintura) in VEICULOS.items():
         V, C, T, N = avioes.malha(modelo, pintura)
         yield nome, V - (V.max(0) + V.min(0)) / 2, N, C, T.ravel()
@@ -42,3 +47,8 @@ cab += b" " * (-len(cab) % 4)
 saida = RAIZ / "pagina" / "modelos.bin"
 saida.write_bytes(struct.pack("<I", len(cab)) + cab + np.concatenate(tudo).tobytes() + np.concatenate(indices).tobytes())
 print(saida.name, saida.stat().st_size // 1024, "KB", info)
+
+terra = RAIZ / "pagina" / "terra.jpg"
+mapa = cv2.resize(preparar.reprojetar(3, -180, 180, -90, 90, 4096 / 360), (2048, 1024), interpolation=cv2.INTER_AREA)
+cv2.imwrite(str(terra), mapa, [cv2.IMWRITE_JPEG_QUALITY, 78, cv2.IMWRITE_JPEG_PROGRESSIVE, 1])
+print(terra.name, terra.stat().st_size // 1024, "KB")

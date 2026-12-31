@@ -30,6 +30,7 @@
   "Vueling": {"cauda": "#6B6F76", "detalhe": "#FFCC00", "motor": "#F1F3F7", "modelos": ["A320"]},
   "Wizz Air": {"cauda": "#C6007E", "detalhe": "#3B1E87", "motor": "#F1F3F7", "modelos": ["A320"]},
   "Turkish Airlines": {"cauda": "#C8102E", "detalhe": "#C8102E", "motor": "#F1F3F7", "modelos": ["A320", "B737", "A330", "A350", "B787", "B777"], "longo": "B777"},
+  "EgyptAir": {"cauda": "#0B2A5B", "detalhe": "#C9A24A", "motor": "#F1F3F7", "modelos": ["B737", "A320"], "longo": "B787"},
   "Emirates": {"cauda": "#C8102E", "detalhe": "#1E8A4C", "motor": "#F1F3F7", "modelos": ["B777", "A350"], "longo": "B777"},
   "Qatar Airways": {"cauda": "#5C0D34", "detalhe": "#8A1F52", "motor": "#F1F3F7", "modelos": ["A320", "A330", "A350", "B787", "B777"], "longo": "A350"},
   "Etihad": {"cauda": "#B08D57", "detalhe": "#D9BE8B", "motor": "#F1F3F7", "modelos": ["A320", "A350", "B787", "B777"], "longo": "B787"},

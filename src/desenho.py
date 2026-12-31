@@ -15,6 +15,9 @@ cv2.setNumThreads(1)
 W, H, DADOS, MAPAS = 1080, 1920, RAIZ / "dados", RAIZ / "mapas"
 CORES = ["#6FD0FF", "#FFD23F", "#FF7A6B", "#8CF08A", "#D79BFF", "#FF9F45"]
 CLARO = (205, 216, 232)
+# Desenho por cima da rota: dormentes do trilho, faixa da estrada e espuma do navio.
+TRACOS = {"trem": (5, (.05, .08, .14), .75, (1, 13)), "trem-bala": (5, (.05, .08, .14), .75, (1, 13)),
+          "carro": (2, (1, 1, 1), .9, (9, 13)), "navio": (3, (1, 1, 1), .85, (1, 9))}
 rgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 milhar = lambda n: f"{int(round(n)):,}".replace(",", ".")
 angulo = lambda a, b: math.acos(float(np.clip(a @ b, -1, 1)))
@@ -172,6 +175,15 @@ class Desenho:
     def posicao(lado, x, y, w, h, o=24):
         return {"l": (x - w - o, y - h / 2), "r": (x + o, y - h / 2), "t": (x - w / 2, y - h - o), "b": (x - w / 2, y + o)}[lado]
 
+    def lugar(self, lado, x, y, w, h):
+        """Posição final da etiqueta: perto da borda, a que fica ao lado do ponto desliza para baixo dele."""
+        xx, yy = self.posicao(lado, x, y, w, h)
+        if lado in "lr":
+            folga = xx - 36 if lado == "l" else W - 36 - xx - w
+            m = suave(min(1, max(0, (50 - folga) / 110)))
+            xx, yy = xx + (x - w / 2 - xx) * m, yy + (y + 36 - yy) * m
+        return min(max(xx, 36), W - 36 - w), yy
+
     def _escolher_lados(self):
         """Escolhe, em cada enquadramento, o lado da etiqueta que cobre menos coisas."""
         rot, lados = self.rot, {}
@@ -182,32 +194,54 @@ class Desenho:
                 c, R = rot.C[i], rot.R[i]
             cam = Camera(c, R, 820.0)
             pos = {k: cam.projetar(rot.aero[k]["p"][None])[0][0] for k in cods}
-            usados = []
-            # Em trem e carro a etiqueta também desvia do caminho, que passa bem perto do chão.
-            caminho = [pos[u["a"]] + (pos[u["b"]] - pos[u["a"]]) * f for u in rot.trechos if u["grupo"] == g and u["terra"]
-                       for f in np.linspace(.1, .9, 9)]
+            # Fora do avião, e em voo curtinho, a etiqueta também desvia do caminho.
+            # Se o trecho é curto na tela, o veículo ocupa quase tudo: ficar perto também conta, mas pesa menos.
+            caminho = []
+            for u in (u for u in rot.trechos if u["grupo"] == g):
+                curto = np.linalg.norm(pos[u["b"]] - pos[u["a"]]) < 330
+                if u["outro"] or curto:
+                    folgas = [(12, 6, 1500)] + [(55, 40, 500)] * (curto and u["a"] != u["b"])
+                    caminho += [(*cam.projetar(em(u["linha"], f)[None])[0][0], *m) for f in np.linspace(.1, .9, 9) for m in folgas]
+            opcoes = {}
             for k in cods:
                 h, w = self.etiqueta(k).shape[:2]
-
-                def custo(s):
-                    x, y = self.posicao(s, *pos[k], w, h)
-                    fora = max(0, 36 - x) + max(0, x + w - W + 36) + max(0, y + h - 1330)
-                    cobre = sum(max(0, min(x + w, a + c_) - max(x, a)) * max(0, min(y + h, b + d) - max(y, b)) for a, b, c_, d in usados)
+                opcoes[k] = []
+                for s in "lrtb":
+                    x, y = self.lugar(s, *pos[k], w, h)
+                    fora = max(0, y + h - 1330)
                     pontos = sum(x - 20 < q[0] < x + w + 20 and y - 20 < q[1] < y + h + 20 for q in pos.values())
                     para_fora = (pos[k] - np.mean(list(pos.values()), 0)) @ {"l": (-1, 0), "r": (1, 0), "t": (0, -1), "b": (0, 1)}[s]
-                    caminhos = sum(x - 12 < q[0] < x + w + 12 and y - 6 < q[1] < y + h + 6 for q in caminho)
-                    return fora * 20 + cobre + pontos * 3000 + caminhos * 1500 - para_fora
-                s = min("lrtb", key=custo)
+                    caminhos = sum(q[4] * (x - q[2] < q[0] < x + w + q[2] and y - q[3] < q[1] < y + h + q[3]) for q in caminho)
+                    opcoes[k].append((s, fora * 20 + pontos * 3000 + caminhos - para_fora, (x, y, w, h)))
+
+            def cobre(p, q):
+                """Área em que duas etiquetas se cobrem, com uma folga entre elas."""
+                (x, y, w, h), (a, b, c_, d) = p, q
+                return max(0, min(x + w, a + c_) - max(x, a) + 8) * max(0, min(y + h, b + d) - max(y, b) + 8)
+
+            # Decide os lados em conjunto, guardando as melhores combinações a cada cidade.
+            melhores = [(0, ())]
+            for k in cods:
+                melhores = sorted(((v + custo + 4 * sum(cobre(cx, q[1]) for q in ja), ja + ((s, cx),))
+                                   for v, ja in melhores for s, custo, cx in opcoes[k]), key=lambda m: m[0])[:200]
+            for k, (s, _) in zip(cods, melhores[0][1]):
                 lados[g, k] = s
-                usados.append((*self.posicao(s, *pos[k], w, h), w, h))
         return lados
 
     def _codigos_do_final(self):
-        a, out = self.rot.aero, [self.rot.casa]
-        for k in sorted(a, key=lambda k: -angulo(a[k]["p"], a[self.rot.casa]["p"])):
-            if len(out) < 6 and all(angulo(a[k]["p"], a[o]["p"]) > .30 for o in out):
-                out.append(k)
-        return out
+        """Cidades com etiqueta no resumo: a casa e as mais distantes que ficam à vista, sem uma encostar na outra."""
+        rot, a, out = self.rot, self.rot.aero, {}
+        cam = Camera(rot.C[-1], float(rot.R[-1]), float(rot.CY[-1]))
+        for k in sorted(a, key=lambda k: (k != rot.casa, -angulo(a[k]["p"], a[rot.casa]["p"]))):
+            P = a[k]["p"][None]
+            if len(out) == 6 or not cam.visivel(P * 1.0005)[0]:
+                continue
+            x, y = cam.projetar(P)[0][0]
+            h, w = self.etiqueta(k, True).shape[:2]
+            cx, cy = self.lugar("l" if x < W / 2 else "r", x, y, w, h)
+            if all(cx > u + l + 10 or u > cx + w + 10 or cy > v + m + 10 or v > cy + h + 10 for u, v, l, m in out.values()):
+                out[k] = (cx, cy, w, h)
+        return list(out)
 
     @staticmethod
     def colar(im, a, x, y, al):
@@ -255,10 +289,13 @@ class Desenho:
                 ok = (r @ cam.olho) > 1.0
                 if not ok.any():
                     continue
-                q = np.round(np.clip(cam.projetar(r)[0], -6000, 8000) * 16).astype(np.int32)
+                q, z = cam.projetar(r)
+                # Bem de perto há pontos muito fora da tela: ligados entre si, riscariam o mapa.
+                dentro = ok & (z > 0) & (np.abs(q - 1000) < 7000).all(-1)
+                q = np.round(np.clip(q, -6000, 8000) * 16).astype(np.int32)
                 if cheio is not None:
                     cheio.append(q[ok])
-                idx = np.where(ok)[0]
+                idx = np.where(dentro)[0]
                 for s in np.split(idx, np.where(np.diff(idx) > 1)[0] + 1):
                     if len(s) > 1:
                         yield q[s]
@@ -327,8 +364,8 @@ class Desenho:
             if atual:
                 traco(v, 12, (0, 0, 0), .22)
             traco(v, (5 if fim else 7) if atual else 3.5, rgb(CORES[t["viagem"] % len(CORES)]), 1 if atual else .5)
-            if t["terra"] and atual and not fim:  # dormentes do trilho ou faixa da estrada
-                traco(v, 5, (.05, .08, .14), .75, (1, 13)) if t["tipo"] != "carro" else traco(v, 2, (1, 1, 1), .9, (9, 13))
+            if atual and not fim and t["tipo"] in TRACOS:
+                traco(v, *TRACOS[t["tipo"]])
         if voando:
             v = ts[li]["linha"]
             traco(np.vstack([em(v, p)[None], v[int(p * (len(v) - 1)) + 1:]])[::-1], 5, (1, 1, 1), .75, (1, 15))
@@ -395,18 +432,13 @@ class Desenho:
                 return
             e = self.etiqueta(c, curta)
             h, w = e.shape[:2]
-            xx, yy = self.posicao(lado, x, y, w, h)
-            if lado in "lr":  # perto da borda, desliza para baixo do ponto
-                folga = xx - 36 if lado == "l" else W - 36 - xx - w
-                m = suave(min(1, max(0, (50 - folga) / 110)))
-                xx, yy = xx + (x - w / 2 - xx) * m, yy + (y + 36 - yy) * m
-            xx = min(max(xx, 36), W - 36 - w)
+            xx, yy = self.lugar(lado, x, y, w, h)
             if com_ponto and c == com_ponto:  # o ponto turístico fica em pé sobre a cidade: a etiqueta desce para baixo dele
                 xx, yy = xx + (min(max(x - w / 2, 36), W - 36 - w) - xx) * forca, yy + (y + 52 - yy) * forca
             elif com_ponto:  # e as vizinhas que ficariam por baixo dele somem enquanto ele está na tela
                 bx, by = cam.projetar(rot.aero[com_ponto]["p"][None])[0][0]
                 lg = turisticos.largura(n_pontos)
-                if xx < bx + lg and xx + w > bx - lg and yy < by + 135 and yy + h > by - 250:
+                if xx < bx + lg and xx + w > bx - lg and yy < by + 135 and yy + h > by - turisticos.altura(n_pontos):
                     al *= 1 - forca
             if not fim:  # não passa por cima do contador
                 al *= min(1, max(0, (1400 - yy - h) / 30))
@@ -461,11 +493,27 @@ class Desenho:
             if (ant["aviao"], ant["pintura"]) != (t["aviao"], t["pintura"]):  # troca de avião
                 quem = ant if x < .5 else t
                 escala *= abs(1 - 2 * x)
-        if quem["terra"]:
+        if quem["outro"]:
             escala = escala / (.74 + .60 * alt)
         escala *= tamanho
+        modelo = quem["aviao"]
+        if modelo == "BALAO":
+            return self.balao(im, cam, pos, alt, escala, i)
+        if modelo == "HELICOPTERO":
+            modelo, escala = f"HELICOPTERO_{i * 2 % 5}", escala * (1 + .25 * alt)
         if cam.visivel(pos[None])[0]:
-            avioes.desenhar(im, cam, pos * 1.0008, norm(pos) * 1.0002, frente, direita, cima, quem["aviao"], quem["pintura"], escala, FOCO)
+            avioes.desenhar(im, cam, pos * 1.0008, norm(pos) * 1.0002, frente, direita, cima, modelo, quem["pintura"], escala, FOCO)
+
+    def balao(self, im, cam, pos, alt, escala, i):
+        """O balão fica em pé na tela, como os pontos turísticos, com a sombra no chão."""
+        if escala < .05 or not cam.visivel(pos[None])[0]:
+            return
+        (x, y), (sx, sy) = cam.projetar(np.array([pos, norm(pos)]))[0]
+        s = np.zeros((90, 160, 4), np.float32)
+        cv2.ellipse(s, (80, 45), (max(1, int(38 * escala)), max(1, int(15 * escala))), 0, 0, 360, (0, 0, 0, 1), -1)
+        s[..., 3] = cv2.GaussianBlur(s[..., 3], (0, 0), 6) * .5
+        avioes.compor(im, s, int(sx - 80), int(sy - 45))
+        turisticos.desenhar(im, x + 3 * math.sin(i / 9), y - 14 * alt, "balao", .80 * escala, i / 60, 14, False)
 
     def numeros(self, im, i, li, p, fim, voando):
         rot, ts, F = self.rot, self.rot.trechos, self.fonte
@@ -473,7 +521,7 @@ class Desenho:
             al = min(1, max(0, (i - rot.fim_intro + 6) / 12)) * min(1, max(0, (rot.final + 4 - i) / 10))
             km = sum(t["km"] for t in ts[:max(li, 0)]) + (ts[li]["km"] * p if li >= 0 else 0)
             n = li if voando or (li >= 0 and i < ts[li]["texto"]) else min(li + 1, len(ts) - 1)
-            trecho = ts[n]["tipo"] if ts[n]["terra"] else f"voo {ts[n]['num']} de {rot.voos}"
+            trecho = ts[n]["tipo"] if ts[n]["outro"] else f"voo {ts[n]['num']} de {rot.voos}"
             self.texto(im, f"{ts[n]['mes']}, {trecho}", 72, 1412, F(42, 600), al=al)
             x = self.hodometro(im, milhar(km), 70, 1522, F(116), al)
             self.texto(im, "km", x + 16, 1522, F(58, 600), CLARO, al)
@@ -494,7 +542,9 @@ class Desenho:
         lugares = sum(bool(a.get("lugar")) for a in rot.aero.values())
         dados = [(rot.voos, "voo", "voos"), (len(rot.aero) - lugares, "aeroporto", "aeroportos"), (paises, "país", "países")]
         if rot.voos < len(ts):
-            dados.insert(1, (len(ts) - rot.voos, "por terra", "por terra"))
+            meios = {t["meio"] for t in ts if t["outro"]}
+            nome = {"terra": "por terra", "mar": "por mar"}.get(meios.pop() if len(meios) == 1 else "")
+            dados.insert(1, (len(ts) - rot.voos, nome or "outro trecho", nome or "outros trechos"))
         colunas, tam = ((150, 385, 670, 925), 38) if len(dados) == 4 else ((215, 540, 865), 42)
         for k, (n, um, varios) in enumerate(dados):
             x = colunas[k]
