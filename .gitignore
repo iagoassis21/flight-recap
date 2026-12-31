@@ -3,6 +3,7 @@ build/
 saida/
 __pycache__/
 *.mp4
+!pagina/exemplo.mp4
 .venv/
 previa.jpg
 *:Zone.Identifier
