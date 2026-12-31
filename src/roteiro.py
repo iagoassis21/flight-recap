@@ -6,7 +6,7 @@ import numpy as np
 from nativo import RAIZ
 from pontos import PONTOS
 
-FPS, FOCO, PAUSA = 30, 2200.0, 42
+FPS, FOCO, PAUSA = 30, 2200.0, 36
 MESES = "Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro".split()
 MODELOS = ("A320", "B737", "E2", "A330", "A350", "B787", "B777")
 TERRA = {"trem-bala": "TREM_BALA", "trem": "TREM", "carro": "CARRO"}
@@ -170,23 +170,23 @@ class Roteiro:
             c, R, c0 = camera(t)
             if nova:
                 self.inicio_viagem[t["viagem"]] = len(self.q)
-                add(9, c0, R, leg=i - 1, p=1.0, viagem=t["viagem"])
+                add(6, c0, R, leg=i - 1, p=1.0, viagem=t["viagem"])
             t["f0"] = len(self.q)
-            seg = (1.1 + .55 * t["w"]) if t["longo"] else (.75 if t["w"] > .06 else .5)
+            seg = (.95 + .48 * t["w"]) if t["longo"] else (.6 if t["w"] > .06 else .45)
             if t["terra"]:
-                seg = 1.15 if t["km"] > 100 else .8
+                seg = 1.0 if t["km"] > 100 else .7
             add(min(seg, 2.0) * FPS, c, R, leg=i, p=voo_ease, viagem=t["viagem"])
             t["f1"] = len(self.q)
             novo = t["b"] not in vistos_por_viagem.setdefault(t["viagem"], {self.casa})
             vistos_por_viagem[t["viagem"]].add(t["b"])
             prox = self.trechos[i + 1] if i + 1 < len(self.trechos) else None
             muda = prox and (t["longo"] or prox["longo"] or t["terra"] != prox["terra"])
-            parada, c1 = 15 if muda else (9 if novo else 5), c(1) if callable(c) else c
+            parada, c1 = 11 if muda else (6 if novo else 4), c(1) if callable(c) else c
             resto = dict(leg=i, p=1.0, viagem=t["viagem"])
             # Ponto turístico: aparece uma vez, na primeira chegada. Se o enquadramento muda, espera a câmera chegar.
             ponto = self.pontos.get(t["b"]) if t["b"] not in mostrados else None
             mostrados.add(t["b"])
-            pausa = PAUSA + 24 * (len(ponto) - 1) if ponto else 0
+            pausa = PAUSA + 12 * (len(ponto) - 1) if ponto else 0
             depois = ponto and muda and prox["viagem"] == t["viagem"]
             t["sai"], t["chega"], t["ponto"] = t["f1"], None, None
             if ponto and not depois:
@@ -206,7 +206,7 @@ class Roteiro:
         meio = unidade(math.degrees(math.atan2(meio[1], meio[0])), lat)
         abertura = max(math.acos(float(np.clip(p @ meio, -1, 1))) for p in P)
         R = max(520.0, min(2200.0, 330 / max(abertura, .01)))
-        add(117 * V, lambda x: norm(casa["p"] * (1 - suave(min(1, x * 1.1))) + meio * suave(min(1, x * 1.1)) + 1e-9),
+        add(92 * V, lambda x: norm(casa["p"] * (1 - suave(min(1, x * 1.1))) + meio * suave(min(1, x * 1.1)) + 1e-9),
             R, 640.0, leg=len(self.trechos) - 1, p=1.0, viagem=-2)
         deslizar(4, self.trechos[0]["f0"], self.q[2])
         for a, b in zip(self.trechos, self.trechos[1:]):

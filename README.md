@@ -82,7 +82,7 @@ TREM E CARRO
 - Se a cidade não tiver aeroporto, mostre só a bandeira e o nome.
 
 PONTOS TURÍSTICOS
-- Na primeira vez que eu chegar em cada uma destas cidades, mostre os pontos turísticos dela em 3D, em pé sobre o mapa, por cerca de 1,5 segundo: [Paris: Torre Eiffel; Rio de Janeiro: Cristo Redentor e Maracanã]
+- Na primeira vez que eu chegar em cada uma destas cidades, mostre os pontos turísticos dela em 3D, em pé sobre o mapa, por pouco mais de 1 segundo: [Paris: Torre Eiffel; Rio de Janeiro: Cristo Redentor e Maracanã]
 - Eles crescem, giram devagar e somem antes do próximo trecho. Se forem dois na mesma cidade, ficam lado a lado. Não repita quando eu voltar à cidade.
 - Se o repositório não tiver algum deles, modele no mesmo estilo e me mostre uma imagem antes de gerar o vídeo.
 
@@ -170,7 +170,7 @@ A distância por terra também é em linha reta, e entra no total de km.
 | `curitiba` | Estufa do Jardim Botânico |
 | `arena_baixada` | Arena da Baixada |
 
-Cada cidade acrescenta cerca de 1,5 segundo ao vídeo, ou 2 segundos com dois pontos. Para criar outro, escreva uma função em `src/pontos.py`, inclua no dicionário `PONTOS` e confira com `python gerar.py --ponto codigo`.
+Cada cidade acrescenta cerca de 1,2 segundo ao vídeo, ou 1,6 com dois pontos. Para criar outro, escreva uma função em `src/pontos.py`, inclua no dicionário `PONTOS` e confira com `python gerar.py --ponto codigo`.
 
 ### Modelos de avião
 

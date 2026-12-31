@@ -13,7 +13,7 @@ Converse no idioma da pessoa. Todos os mapas, fontes e bandeiras já estão em `
 5. **Gere a prévia:** `python gerar.py ../viagens.json --previa`. Abra o `previa.jpg` e confira siglas, cidades, companhias e a ordem. A primeira execução monta o globo e demora cerca de um minuto a mais.
 6. **Gere o vídeo em segundo plano**, porque pode passar do limite de tempo de um comando:
    `nohup python gerar.py ../viagens.json -o ../retrospectiva.mp4 > ../log.txt 2>&1 &`
-   Com 2 núcleos, conte uns 8 minutos para 45 segundos de vídeo. Acompanhe pelo `log.txt`: termina com "salvo em".
+   Com 2 núcleos, conte uns 7 minutos para 40 segundos de vídeo. Acompanhe pelo `log.txt`: termina com "salvo em".
 7. **Confira o vídeo:** extraia um quadro por trecho e um do final, e olhe as imagens. Só depois entregue o MP4 e conte o que você não conseguiu confirmar.
 
 ## Pontos turísticos
@@ -27,7 +27,7 @@ Converse no idioma da pessoa. Todos os mapas, fontes e bandeiras já estão em `
 
 ## O que mais dá para mudar
 
-- Duração: `velocidade` (1.3 deixa mais curto, 0.8 mais longo). Cada ponto turístico soma cerca de 1,5 segundo.
+- Duração: `velocidade` (1.3 deixa mais curto, 0.8 mais longo). Cada cidade com ponto turístico soma cerca de 1,2 segundo. Como referência, 26 trechos com 6 dessas cidades dão 40 segundos.
 - Companhia que não está em `companhias.json`: informe as cores no campo `companhias` do arquivo de viagens.
 - Cidade sem aeroporto, como as de trem e carro: campo `lugares`, com latitude, longitude e país.
 - Cor das rotas: `CORES`, em `src/desenho.py`.
