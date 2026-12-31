@@ -230,11 +230,12 @@ class Roteiro:
             muda = prox and (t["longo"] or prox["longo"] or t["outro"] != prox["outro"])
             parada, c1 = 11 if muda else (6 if novo else 4), c(1) if callable(c) else c
             resto = dict(leg=i, p=1.0, viagem=t["viagem"])
-            # Ponto turístico: aparece uma vez, na primeira chegada. Se o enquadramento muda, espera a câmera chegar.
+            # Ponto turístico: aparece uma vez, na primeira chegada. Se o próximo enquadramento
+            # é mais de perto, espera a câmera chegar nele; se é mais de longe, aparece antes de ela se afastar.
             ponto = self.pontos.get(t["b"]) if t["b"] not in mostrados else None
             mostrados.add(t["b"])
             pausa = PAUSA + 12 * (len(ponto) - 1) if ponto else 0
-            depois = ponto and muda and prox["viagem"] == t["viagem"]
+            depois = ponto and muda and prox["viagem"] == t["viagem"] and (t["longo"] or camera(prox)[1] > .8 * R)
             t["sai"], t["chega"], t["ponto"] = t["f1"], None, None
             if ponto and not depois:
                 add(pausa, c1, R, **resto)
