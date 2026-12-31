@@ -1,9 +1,11 @@
 """Exporta para a página os modelos 3D (pagina/modelos.bin) e o mapa do fundo (pagina/terra.jpg).
 
 Rode de novo se mudar src/pontos.py, src/veiculos.py ou src/avioes.py.
+Se trocar só o vídeo, a capa ou o ícone, rode com --versoes: os endereços no index.html ganham um código
+novo, e o navegador não mistura arquivos antigos com a página nova.
 Formato: tamanho do cabeçalho (uint32), cabeçalho em JSON, vértices (posição, normal e cor, 12 bytes) e índices (uint16).
 """
-import json, struct, sys
+import hashlib, json, re, struct, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -13,6 +15,18 @@ import cv2
 import numpy as np
 
 import avioes, pontos, preparar
+
+
+def versoes():
+    """Põe em cada endereço de pagina/ no index.html um código tirado do conteúdo do arquivo."""
+    html = RAIZ / "index.html"
+    cod = lambda m: f"{m[1]}?v={hashlib.sha1((RAIZ / m[1]).read_bytes()).hexdigest()[:8]}"
+    html.write_text(re.sub(r"(pagina/[\w.]+)(?:\?v=\w+)?", cod, html.read_text(encoding="utf-8")), encoding="utf-8")
+
+
+if "--versoes" in sys.argv:
+    versoes()
+    raise SystemExit("versões atualizadas no index.html")
 
 LATAM = (("cauda", "#2A14B4"), ("detalhe", "#ED1650"), ("motor", "#F1F3F7"))
 VEICULOS = {"aviao": ("B787", LATAM), "trem_bala": ("TREM_BALA", ()), "carro": ("CARRO", ()),
@@ -52,3 +66,4 @@ terra = RAIZ / "pagina" / "terra.jpg"
 mapa = cv2.resize(preparar.reprojetar(3, -180, 180, -90, 90, 4096 / 360), (2048, 1024), interpolation=cv2.INTER_AREA)
 cv2.imwrite(str(terra), mapa, [cv2.IMWRITE_JPEG_QUALITY, 78, cv2.IMWRITE_JPEG_PROGRESSIVE, 1])
 print(terra.name, terra.stat().st_size // 1024, "KB")
+versoes()

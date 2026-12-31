@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://iagoassis21.github.io/flight-recap/">
 <meta property="og:image" content="https://iagoassis21.github.io/flight-recap/exemplo.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="pagina/icone.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="pagina/icone.png">
+<link rel="icon" href="pagina/icone.svg?v=627e1122" type="image/svg+xml">
+<link rel="apple-touch-icon" href="pagina/icone.png?v=23a2f748">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
@@ -62,7 +62,7 @@ button { cursor: pointer; font: 600 1.0625rem Inter, system-ui, sans-serif; }
 .viagem { position: relative; isolation: isolate; padding-left: 1.75rem; }
 /* Escurece o fundo atrás do texto */
 .viagem::before { content: ""; position: absolute; z-index: -1; inset: -1rem -1.25rem -14rem; background: rgb(7 11 20 / .62); -webkit-mask: linear-gradient(transparent, #000 8rem); mask: linear-gradient(transparent, #000 8rem); }
-@media (min-width: 64rem) { .viagem::before { inset-inline: -9rem; background: linear-gradient(90deg, transparent, rgb(7 11 20 / .72) 9rem, rgb(7 11 20 / .72) calc(100% - 9rem), transparent); } }
+@media (min-width: 64rem) { .viagem::before { inset-inline: -16rem; background: linear-gradient(90deg, transparent, rgb(7 11 20 / .18) 5rem, rgb(7 11 20 / .52) 11rem, rgb(7 11 20 / .7) 16rem, rgb(7 11 20 / .7) calc(100% - 16rem), rgb(7 11 20 / .52) calc(100% - 11rem), rgb(7 11 20 / .18) calc(100% - 5rem), transparent); } }
 #rota { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
 #rota path { fill: none; stroke-linecap: round; }
 #falta { stroke: #4a5c7d; stroke-width: 2; stroke-dasharray: .1 8; }
@@ -119,7 +119,7 @@ footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env
 </div>
 <div class="video">
 <div class="moldura">
-<video id="video" src="pagina/exemplo.mp4" poster="pagina/capa.jpg" muted loop playsinline preload="metadata" aria-label="Vídeo de exemplo: uma volta ao mundo saindo do Recife, com avião, carro, navio, helicóptero, trem-bala e balão, e o resumo final com o total de quilômetros"></video>
+<video id="video" src="pagina/exemplo.mp4?v=bba9e037" poster="pagina/capa.jpg?v=bac859a0" muted loop playsinline preload="metadata" aria-label="Vídeo de exemplo: uma volta ao mundo saindo do Recife, com avião, carro, navio, helicóptero, trem-bala e balão, e o resumo final com o total de quilômetros"></video>
 <button type="button" id="pausa" aria-label="Reproduzir o vídeo"></button>
 </div>
 <p class="legenda">Exemplo com viagens fictícias.</p>
@@ -432,7 +432,7 @@ function decolar(botao) {
     const gl = tela.getContext("webgl", { antialias: false, powerPreference: "low-power" }), g = risco.getContext("2d");
     if (!gl) return;
     const img = new Image();
-    img.src = "pagina/terra.jpg";
+    img.src = "pagina/terra.jpg?v=30afd0e2";
     await img.decode();
     const prog = gl.createProgram();
     for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
@@ -494,7 +494,7 @@ function decolar(botao) {
       g.lineCap = "round";
       ROTAS.forEach((r, k) => {
         g.strokeStyle = CORES[k];
-        g.globalAlpha = .45;
+        g.globalAlpha = w < 700 ? .28 : .45;
         g.lineWidth = 2;
         g.beginPath();
         let solto = true;
@@ -513,7 +513,7 @@ function decolar(botao) {
         g.translate(x, y);
         g.rotate(Math.atan2(y1 - y0, x1 - x0));
         g.scale(1.25 * some, 1.25 * some);
-        g.globalAlpha = .75;
+        g.globalAlpha = w < 700 ? .45 : .75;
         g.fillStyle = "#fff";
         g.fill(aviao);
         g.restore();
@@ -547,8 +547,16 @@ function decolar(botao) {
   async function iniciar() {
     const tela = document.createElement("canvas"), gl = tela.getContext("webgl", { antialias: true });
     if (!gl) throw 0;
-    const buf = await fetch("pagina/modelos.bin").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
-    const n = new DataView(buf).getUint32(0, true), info = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+    const baixar = async cache => {
+      const r = await fetch("pagina/modelos.bin?v=c9f77a4a", { cache });
+      if (!r.ok) throw 0;
+      const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true);
+      return [buf, n, JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))];
+    };
+    const completo = m => itens.every(li => m[2].pecas[li.dataset.peca]);
+    let modelos = await baixar("default");
+    if (!completo(modelos)) modelos = await baixar("reload"); // o navegador guardou um arquivo antigo
+    const [buf, n, info] = modelos;
     const prog = gl.createProgram();
     for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
       const s = gl.createShader(tipo);
@@ -596,6 +604,7 @@ function decolar(botao) {
       gl.scissor(0, 0, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       for (const p of pecas) {
+        if (!p.dados) continue;
         const r = p.caixa.getBoundingClientRect();
         if (p.livre) {
           p.vel += ((calmo.matches ? 0 : -.0006) - p.vel) * Math.min(1, dt / 500);
