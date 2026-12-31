@@ -19,41 +19,48 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script>
-// Quem pediu menos movimento no sistema vê a página parada, a menos que ative as animações no botão.
+// Quem pediu menos movimento no sistema vê a página parada. O botão de animações tem prioridade e fica lembrado.
 {
   let vivo = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  try { vivo ||= localStorage.animar === "sim"; } catch {}
-  document.documentElement.classList.toggle("vivo", vivo);
+  try { if (localStorage.animar) vivo = localStorage.animar === "sim"; } catch {}
+  document.documentElement.className = vivo ? "js vivo entrada" : "js";
 }
 </script>
 <style>
-:root { color-scheme: dark; --fundo: #070b14; --painel: #101827; --linha: #243149; --texto: #f2f5fa; --suave: #aab7cb; --rota: #ffd23f; }
+:root { color-scheme: dark; --fundo: #070b14; --painel: #101827; --linha: #243149; --texto: #f2f5fa; --suave: #aab7cb; --rota: #ffd23f; --sai: cubic-bezier(.23, 1, .32, 1); }
 * { box-sizing: border-box; }
-html { background: var(--fundo); }
+html { background: var(--fundo); scrollbar-color: #3a4a68 var(--fundo); -webkit-tap-highlight-color: transparent; }
+.vivo { scroll-behavior: smooth; }
+::selection { background: var(--rota); color: #11141b; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 body { margin: 0; color: var(--texto); font: 400 1.0625rem/1.6 Inter, system-ui, sans-serif; }
 #ceu { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
 #ceu.pronto { opacity: 1; }
 #ceu canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .coluna, footer { width: min(100% - 2.5rem, 44rem); margin-inline: auto; }
 h1 { margin: 0 0 1rem; font-size: clamp(2.375rem, 9vw, 4rem); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
-h2 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-section { margin-top: 4.5rem; }
-p { margin: 0 0 1rem; }
+h2 { margin: 0 0 1rem; scroll-margin-top: 1.5rem; font-size: 1.625rem; line-height: 1.2; text-wrap: balance; font-weight: 800; letter-spacing: -.02em; }
+section { margin-top: 5rem; }
+p { margin: 0 0 1rem; text-wrap: pretty; }
 a { color: var(--rota); text-underline-offset: .2em; }
 :focus-visible { outline: 3px solid #6fd0ff; outline-offset: 3px; }
-button { cursor: pointer; font: 600 1.0625rem Inter, system-ui, sans-serif; }
-[data-copiar] { min-height: 3.25rem; padding: .75rem 1.5rem; border: 0; border-radius: .75rem; background: var(--rota); color: #11141b; transition: background .2s, transform .2s cubic-bezier(.2, .8, .3, 1); }
-[data-copiar]:hover { background: #ffdf70; transform: translateY(-2px); }
-[data-copiar]:active { transform: scale(.97); }
+button { cursor: pointer; touch-action: manipulation; font: 600 1.0625rem Inter, system-ui, sans-serif; }
+.copiar { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-width: 14rem; min-height: 3.25rem; padding: .75rem 1.5rem; border: 0; border-radius: .75rem; background: var(--rota); color: #11141b; transition: background .2s, transform .15s var(--sai); }
+.copiar svg { flex: none; }
+.copiar:active { transform: scale(.97); }
+.simples { min-height: 2.75rem; padding: .25rem 0; border: 0; background: none; color: #d3dcea; font-weight: 400; font-size: 1rem; text-decoration: underline; text-decoration-color: #5f7192; text-underline-offset: .25em; }
+@media (hover: hover) { .copiar:hover { background: #ffe07a; } .simples:hover { color: var(--texto); text-decoration-color: currentColor; } a:hover { text-decoration-thickness: 2px; } }
+.depois { max-width: 34rem; margin: 1rem 0 0; padding: .875rem 1.125rem; border: 1px solid #5c5430; border-radius: .75rem; background: #17191c; }
+.depois a { display: inline-block; font-weight: 600; }
 
 .abertura { display: grid; gap: 2.5rem; width: min(100% - 2.5rem, 64rem); margin: 0 auto; padding-top: 3.5rem; }
-.intro { color: var(--suave); font-size: 1.1875rem; max-width: 34rem; margin-bottom: 1.75rem; }
+.intro { color: #d3dcea; font-size: 1.1875rem; max-width: 34rem; margin-bottom: 1.75rem; }
 .video { width: min(100%, 20rem); margin: 0 auto; }
 .moldura { position: relative; }
 .video video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 1.5rem; background: #02040a; box-shadow: 0 0 0 1px var(--linha), 0 0 5rem rgb(63 140 255 / .28); }
 #pausa { position: absolute; right: .75rem; bottom: .75rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(7 11 20 / .72); color: #fff; }
 #pausa svg { display: block; margin: auto; }
-.legenda { margin: .75rem 0 0; color: var(--suave); font-size: .9375rem; text-align: center; }
+.legenda { margin: .75rem 0 0; color: #d3dcea; font-size: .9375rem; text-align: center; }
 @media (min-width: 52rem) {
   .abertura { grid-template-columns: 1fr 19rem; align-items: center; gap: 4rem; padding-top: 4rem; }
 }
@@ -74,7 +81,7 @@ button { cursor: pointer; font: 600 1.0625rem Inter, system-ui, sans-serif; }
 
 .pecas { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem 0; margin: 0; padding: 0; list-style: none; }
 .pecas canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.pecas li { grid-column: span 3; margin: 0; padding: 0 .25rem; text-align: center; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.pecas li { grid-column: span 3; margin: 0; padding: 0 .25rem; text-align: center; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .pecas li:active { cursor: grabbing; }
 .pecas li:nth-child(n + 13) { grid-column: span 2; }
 .pecas .tela { aspect-ratio: 1 / 1.12; }
@@ -84,10 +91,22 @@ button { cursor: pointer; font: 600 1.0625rem Inter, system-ui, sans-serif; }
 @media (max-width: 22rem) { .pecas li:nth-child(n + 13) { grid-column: span 3; } }
 @media (min-width: 40rem) { .pecas li { grid-column: span 2; } .viagem { padding-left: 0; } }
 
-.dica { margin: 1.25rem 0 0; color: var(--suave); }
-.dica b { color: var(--texto); font-weight: 600; }
-.topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-.topo h2 { margin: 0; }
+.opcoes { display: grid; gap: 1.25rem; margin: 0 0 1.75rem; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
+.escolhas { display: flex; flex-wrap: wrap; gap: .5rem; }
+.escolhas label { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .375rem 1rem; border: 1px solid #5f7192; border-radius: .75rem; background: var(--painel); cursor: pointer; touch-action: manipulation; transition: background .15s, border-color .15s; }
+.escolhas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.escolhas label:has(:checked) { border-color: var(--rota); background: #2b2a1f; color: var(--rota); box-shadow: inset 0 0 0 1px var(--rota); }
+.escolhas label:has(:focus-visible) { outline: 3px solid #6fd0ff; outline-offset: 3px; }
+@media (hover: hover) { .escolhas label:hover { border-color: var(--texto); } .escolhas label:has(:checked):hover { border-color: var(--rota); } }
+.papel { position: relative; margin-top: 1.5rem; }
+.js .papel:not(.aberto) pre { max-height: 17rem; overflow: hidden; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
+html:not(.js) :is(.opcoes, .copiar, .simples) { display: none; }
+details { margin-top: 1.5rem; border: 1px solid var(--linha); border-radius: .75rem; background: var(--painel); }
+summary { padding: .75rem 1.125rem; border-radius: .75rem; font-weight: 600; cursor: pointer; }
+summary::marker { color: var(--rota); }
+details ul { padding: 0 1.125rem .75rem 2.4rem !important; }
 pre { margin: 0; padding: 1.25rem; border: 1px solid var(--linha); border-radius: .75rem; background: var(--painel); font: 400 .9375rem/1.65 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
 mark { border-radius: .25rem; background: rgb(255 210 63 / .16); color: var(--rota); }
 ol, section ul:not(.pecas) { margin: 0; padding-left: 1.4rem; }
@@ -95,13 +114,11 @@ li { margin-bottom: .6rem; padding-left: .25rem; }
 li::marker { color: var(--rota); font-weight: 600; }
 footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); color: var(--suave); font-size: .9375rem; }
 
-.vivo :is(.abertura h1, .abertura .intro, .abertura [data-copiar], .video) { animation: subir .9s cubic-bezier(.16, 1, .3, 1) backwards; }
-.vivo .abertura .intro { animation-delay: .1s; }
-.vivo .abertura [data-copiar] { animation-delay: .2s; }
-.vivo .abertura .video { animation-name: chegar; animation-duration: 1.2s; animation-delay: .15s; }
+.entrada :is(.abertura h1, .abertura .intro, .abertura .copiar, .video) { animation: subir .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+.entrada .abertura .intro { animation-delay: .1s; }
+.entrada .abertura .copiar { animation-delay: .2s; }
+.entrada .abertura .video { animation-name: chegar; animation-duration: 1.2s; animation-delay: .15s; }
 .vivo .onda.passou { animation: onda .9s ease-out; }
-#animar:not([hidden]) { display: block; margin-top: 1rem; padding: .5rem 0; border: 0; background: none; color: var(--rota); font-weight: 400; font-size: 1rem; text-decoration: underline; text-underline-offset: .2em; }
-.vivo #animar:not([hidden]) { display: none; }
 @keyframes subir { from { opacity: 0; transform: translateY(1.75rem); } }
 @keyframes chegar { from { opacity: 0; transform: translateY(3rem) scale(.94); } }
 @keyframes onda { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(5); } }
@@ -114,8 +131,9 @@ footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env
 <div>
 <h1>Suas viagens do ano em um vídeo</h1>
 <p class="intro">Copie o prompt, cole no Claude e receba um vídeo vertical com um globo 3D, seus voos e outros trajetos, e o total de quilômetros.</p>
-<button type="button" data-copiar>Copiar o prompt</button>
-<button type="button" id="animar" hidden>Ativar animações</button>
+<button type="button" class="copiar" data-copiar>Copiar o prompt</button>
+<p class="depois" hidden>Agora cole em uma conversa nova no Claude. <a href="https://claude.ai/new">Abrir o Claude</a></p>
+<div><button type="button" class="simples" id="animar">Pausar animações</button></div>
 </div>
 <div class="video">
 <div class="moldura">
@@ -131,43 +149,56 @@ footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env
 <section>
 <h2>Como usar</h2>
 <ol>
-<li>Copie o prompt e cole em uma conversa no <a href="https://claude.ai">Claude</a> que possa executar código e criar arquivos. A conversa anônima não serve. O prompt já aponta para o gerador no GitHub.</li>
-<li>Se quiser, troque o que está entre <mark>[colchetes]</mark>. O que você deixar, o Claude pergunta.</li>
+<li>Copie o prompt e cole em uma conversa nova no <a href="https://claude.ai/new">Claude</a>.</li>
 <li>Informe suas viagens: conecte o Gmail e a Google Agenda, anexe prints ou digite uma lista.</li>
-<li>Confira a lista de trechos antes de aprovar o vídeo.</li>
-<li>Peça ajustes até ficar do seu jeito. O resultado pode mudar um pouco a cada vez.</li>
+<li>Responda às perguntas do Claude e confira a lista de trechos.</li>
+<li>Espere o vídeo, que leva alguns minutos, e peça os ajustes que quiser.</li>
 </ol>
-<p class="dica">Se o Claude não conseguir abrir o repositório, ative <b>Allow network egress</b> nas configurações dele, em Capabilities, e comece uma conversa nova.</p>
-</section>
-
-<section>
-<h2>O que aparece no caminho</h2>
-<p>Cada cidade pode ganhar um ponto turístico em 3D, que surge na primeira vez que você chega. Arraste para girar.</p>
-<ul class="pecas">
-<li data-peca="paris"><div class="tela"></div><b>Paris</b><span>Torre Eiffel</span></li>
-<li data-peca="londres"><div class="tela"></div><b>Londres</b><span>Big Ben</span></li>
-<li data-peca="rio"><div class="tela"></div><b>Rio de Janeiro</b><span>Cristo Redentor</span></li>
-<li data-peca="kyoto"><div class="tela"></div><b>Kyoto</b><span>Fushimi Inari</span></li>
-<li data-peca="roma"><div class="tela"></div><b>Roma</b><span>Coliseu</span></li>
-<li data-peca="nova_york"><div class="tela"></div><b>Nova York</b><span>Estátua da Liberdade</span></li>
-<li data-peca="gize"><div class="tela"></div><b>Gizé</b><span>Pirâmides e Esfinge</span></li>
-<li data-peca="agra"><div class="tela"></div><b>Agra</b><span>Taj Mahal</span></li>
-<li data-peca="sydney"><div class="tela"></div><b>Sydney</b><span>Ópera</span></li>
-<li data-peca="chichen_itza"><div class="tela"></div><b>Chichén Itzá</b><span>Pirâmide de Kukulcán</span></li>
-<li data-peca="buenos_aires"><div class="tela"></div><b>Buenos Aires</b><span>Obelisco</span></li>
-<li data-peca="curitiba"><div class="tela"></div><b>Curitiba</b><span>Jardim Botânico</span></li>
-<li data-peca="aviao"><div class="tela"></div><b>Avião</b><span>nas cores da companhia</span></li>
-<li data-peca="trem_bala"><div class="tela"></div><b>Trem-bala</b><span>rente ao chão</span></li>
-<li data-peca="carro"><div class="tela"></div><b>Carro</b><span>para as estradas</span></li>
-<li data-peca="navio"><div class="tela"></div><b>Navio</b><span>contorna a costa</span></li>
-<li data-peca="helicoptero"><div class="tela"></div><b>Helicóptero</b><span>para trajetos curtos</span></li>
-<li data-peca="balao"><div class="tela"></div><b>Balão</b><span>para os passeios</span></li>
+<details>
+<summary>Se algo não funcionar</summary>
+<ul>
+<li><b>O Claude não abriu o repositório:</b> ative <b lang="en" translate="no">Allow network egress</b> nas configurações dele, em <span lang="en" translate="no">Capabilities</span>, e comece uma conversa nova.</li>
+<li><b>O Claude não gerou o vídeo:</b> a conversa precisa poder executar código e criar arquivos. A conversa anônima não serve.</li>
+<li><b>O vídeo saiu diferente do exemplo:</b> o resultado pode mudar um pouco a cada vez. Diga o que ajustar na mesma conversa.</li>
 </ul>
+</details>
 </section>
 
 <section>
-<div class="topo"><h2 id="prompt">Prompt</h2><button type="button" data-copiar>Copiar o prompt</button></div>
-<pre id="texto" tabindex="0" aria-labelledby="prompt">Crie um vídeo com a retrospectiva dos meus voos de <mark>[ANO]</mark> para eu postar no Instagram.
+<h2 id="prompt">Seu prompt</h2>
+<p>Responda aqui, se quiser, e o texto se ajusta sozinho. O que ficar para depois, o Claude pergunta.</p>
+<form class="opcoes">
+<fieldset>
+<legend>De qual ano?</legend>
+<div class="escolhas">
+<label><input type="radio" name="ano" value="0"><span>Este ano</span></label>
+<label><input type="radio" name="ano" value="1"><span>Ano passado</span></label>
+<label><input type="radio" name="ano" value="" checked><span>Decidir depois</span></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>De onde vêm seus voos?</legend>
+<div class="escolhas">
+<label><input type="radio" name="fonte" value="gmail"><span>Gmail e Agenda</span></label>
+<label><input type="radio" name="fonte" value="prints"><span>Prints</span></label>
+<label><input type="radio" name="fonte" value="lista"><span>Lista digitada</span></label>
+<label><input type="radio" name="fonte" value="" checked><span>Decidir depois</span></label>
+</div>
+</fieldset>
+<fieldset>
+<legend>Quanto dura o vídeo?</legend>
+<div class="escolhas">
+<label><input type="radio" name="duracao" value="20"><span>20 s<span class="oculto">egundos</span></span></label>
+<label><input type="radio" name="duracao" value="30"><span>30 s<span class="oculto">egundos</span></span></label>
+<label><input type="radio" name="duracao" value="40"><span>40 s<span class="oculto">egundos</span></span></label>
+<label><input type="radio" name="duracao" value="" checked><span>Decidir depois</span></label>
+</div>
+</fieldset>
+</form>
+<button type="button" class="copiar" data-copiar>Copiar o prompt</button>
+<p class="depois" hidden>Agora cole em uma conversa nova no Claude. <a href="https://claude.ai/new">Abrir o Claude</a></p>
+<div class="papel">
+<pre id="texto">Crie um vídeo com a retrospectiva dos meus voos de <mark data-campo="ano">[ANO]</mark> para eu postar no Instagram.
 
 COMO FAZER
 - Use o gerador pronto deste repositório, em vez de criar outro do zero: https://github.com/iagoassis21/flight-recap
@@ -182,7 +213,7 @@ PERGUNTAS
 - Com a lista de voos pronta, sugira pontos turísticos das cidades por onde passei, também em caixas de opções, e me deixe escrever outros.
 
 VOOS
-- Procure meus voos no Gmail e na Google Agenda. <mark>[Ou: use os prints anexados / use a lista abaixo.]</mark>
+- <span data-campo="fonte">Procure meus voos no Gmail e na Google Agenda. <mark>[Ou: use os prints anexados / use a lista abaixo.]</mark></span>
 - Inclua as conexões, cada trecho como um voo separado.
 - Desconsidere voos cancelados e use o voo remarcado no lugar.
 - Em voos compartilhados (codeshare), considere a companhia que operou o voo.
@@ -191,7 +222,7 @@ VOOS
 
 FORMATO
 - Vertical, 1080x1920, 30 fps, MP4.
-- Cerca de <mark>[30]</mark> segundos.
+- Cerca de <mark data-campo="duracao">[30]</mark> segundos.
 - Sem som, porque vou colocar a música no Instagram.
 - Sem título no topo. Deixe os textos longe das áreas cobertas pela interface do Instagram.
 
@@ -236,6 +267,34 @@ PRIVACIDADE
 
 REVISÃO
 - Antes de entregar, confira quadros de todos os trechos: o avião ou outro transporte está na linha? Os pontos turísticos aparecem uma vez só? As etiquetas estão legíveis? Os números batem com a lista?</pre>
+<button type="button" class="simples" id="abrir" aria-expanded="false" aria-controls="texto">Ver o prompt completo</button>
+</div>
+</section>
+
+<section>
+<h2>O que aparece no caminho</h2>
+<p>Cada cidade pode ganhar um ponto turístico em 3D, que surge na primeira vez que você chega. Toque em um modelo ou arraste para girar.</p>
+<button type="button" class="simples" id="girar">Girar todos</button>
+<ul class="pecas">
+<li data-peca="paris"><div class="tela"></div><b>Paris</b><span>Torre Eiffel</span></li>
+<li data-peca="londres"><div class="tela"></div><b>Londres</b><span>Big Ben</span></li>
+<li data-peca="rio"><div class="tela"></div><b>Rio de Janeiro</b><span>Cristo Redentor</span></li>
+<li data-peca="kyoto"><div class="tela"></div><b>Kyoto</b><span>Fushimi Inari</span></li>
+<li data-peca="roma"><div class="tela"></div><b>Roma</b><span>Coliseu</span></li>
+<li data-peca="nova_york"><div class="tela"></div><b>Nova York</b><span>Estátua da Liberdade</span></li>
+<li data-peca="gize"><div class="tela"></div><b>Gizé</b><span>Pirâmides e Esfinge</span></li>
+<li data-peca="agra"><div class="tela"></div><b>Agra</b><span>Taj Mahal</span></li>
+<li data-peca="sydney"><div class="tela"></div><b>Sydney</b><span>Ópera</span></li>
+<li data-peca="chichen_itza"><div class="tela"></div><b>Chichén Itzá</b><span>Pirâmide de Kukulcán</span></li>
+<li data-peca="buenos_aires"><div class="tela"></div><b>Buenos Aires</b><span>Obelisco</span></li>
+<li data-peca="curitiba"><div class="tela"></div><b>Curitiba</b><span>Jardim Botânico</span></li>
+<li data-peca="aviao"><div class="tela"></div><b>Avião</b><span>nas cores da companhia</span></li>
+<li data-peca="trem_bala"><div class="tela"></div><b>Trem-bala</b><span>rente ao chão</span></li>
+<li data-peca="carro"><div class="tela"></div><b>Carro</b><span>para as estradas</span></li>
+<li data-peca="navio"><div class="tela"></div><b>Navio</b><span>contorna a costa</span></li>
+<li data-peca="helicoptero"><div class="tela"></div><b>Helicóptero</b><span>para trajetos curtos</span></li>
+<li data-peca="balao"><div class="tela"></div><b>Balão</b><span>para os passeios</span></li>
+</ul>
 </section>
 
 <section>
@@ -248,12 +307,12 @@ REVISÃO
 
 <section>
 <h2>Prefere usar o código?</h2>
-<p>O repositório tem um gerador pronto em Python: você preenche suas viagens em um arquivo e cria o vídeo no computador. <a href="https://github.com/iagoassis21/flight-recap#com-o-código">Ver o código no GitHub</a></p>
+<p>O repositório tem um gerador pronto em Python: você preenche suas viagens em um arquivo e cria o vídeo no computador. <a href="https://github.com/iagoassis21/flight-recap#com-o-c%C3%B3digo">Ver o código no GitHub</a></p>
 </section>
 </div>
 </main>
 <footer>Feito por <a href="https://github.com/iagoassis21">Iago Gonçalves</a>. Imagens de satélite: NASA Blue Marble. Projeto sem ligação com as companhias aéreas.</footer>
-<div id="aviso" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<div id="aviso" class="oculto" role="status"></div>
 <script>
 const texto = document.getElementById("texto"), aviso = document.getElementById("aviso");
 const botoes = document.querySelectorAll("[data-copiar]");
@@ -281,23 +340,77 @@ function copiarAntigo() {
   return ok;
 }
 
+const CERTO = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5 7.5 13.5 14.5 5"/></svg>';
 async function copiar(botao) {
   let ok = false;
   try { await navigator.clipboard.writeText(texto.textContent); ok = true; } catch { ok = copiarAntigo(); }
-  if (!ok) { selecionar(); texto.scrollIntoView({ block: "start" }); }
-  const msg = ok ? "Prompt copiado" : "Texto selecionado: copie";
-  botao.textContent = aviso.textContent = msg;
-  if (ok) decolar(botao);
+  if (ok) {
+    botao.innerHTML = CERTO + "Prompt copiado";
+    botao.nextElementSibling.hidden = false;
+    aviso.textContent = "Prompt copiado. Agora cole em uma conversa nova no Claude.";
+    decolar(botao);
+  } else {
+    abrir(true);
+    selecionar();
+    texto.scrollIntoView({ block: "start" });
+    botao.textContent = "Texto selecionado";
+    aviso.textContent = "Não deu para copiar sozinho. O texto está selecionado: use a opção Copiar do aparelho.";
+  }
   clearTimeout(espera);
-  espera = setTimeout(() => { botoes.forEach(b => b.textContent = "Copiar o prompt"); aviso.textContent = ""; }, 3000);
+  espera = setTimeout(() => { botoes.forEach(b => b.textContent = "Copiar o prompt"); aviso.textContent = ""; }, 4000);
 }
 botoes.forEach(b => b.addEventListener("click", () => copiar(b)));
 
+// Prompt recolhido: o texto inteiro continua disponível para copiar e para leitores de tela.
+const papel = document.querySelector(".papel"), botaoAbrir = document.getElementById("abrir");
+function abrir(sim) {
+  papel.classList.toggle("aberto", sim);
+  botaoAbrir.setAttribute("aria-expanded", sim);
+  botaoAbrir.textContent = sim ? "Mostrar menos" : "Ver o prompt completo";
+}
+botaoAbrir.addEventListener("click", () => {
+  const sim = !papel.classList.contains("aberto");
+  abrir(sim);
+  if (!sim) document.getElementById("prompt").scrollIntoView();
+});
+
+// As respostas entram no lugar dos [colchetes]. Sem resposta, o texto original volta.
+{
+  const form = document.querySelector(".opcoes"), campos = [...texto.querySelectorAll("[data-campo]")].map(e => [e, e.innerHTML]);
+  const FONTES = {
+    gmail: "Procure meus voos no Gmail e na Google Agenda.",
+    prints: "Use os prints que vou anexar. Se ainda não estiverem aqui, me peça.",
+    lista: "Use a lista que vou digitar. Se ainda não estiver aqui, me peça.",
+  };
+  const anoAtual = new Date().getFullYear();
+  for (const e of form.elements) if (e.name === "ano" && e.value) e.nextElementSibling.textContent = anoAtual - e.value;
+  const preencher = () => {
+    const v = Object.fromEntries(new FormData(form));
+    const novo = { ano: v.ano && String(anoAtual - v.ano), duracao: v.duracao, fonte: FONTES[v.fonte] };
+    for (const [e, original] of campos) {
+      const n = novo[e.dataset.campo];
+      e.innerHTML = !n ? original : e.tagName === "MARK" ? n : `<mark>${n}</mark>`;
+    }
+  };
+  form.addEventListener("change", preencher);
+  form.addEventListener("submit", e => e.preventDefault());
+  addEventListener("pageshow", preencher); // ao voltar, o navegador pode ter guardado as respostas
+}
+
+// Animações: o botão pausa e retoma tudo sem recarregar a página.
 const calmo = { matches: !document.documentElement.classList.contains("vivo") };
 {
   const b = document.getElementById("animar");
-  b.hidden = false;
-  b.addEventListener("click", () => { try { localStorage.animar = "sim"; } catch {} location.reload(); });
+  const nome = () => b.textContent = calmo.matches ? "Ativar animações" : "Pausar animações";
+  b.addEventListener("click", () => {
+    calmo.matches = !calmo.matches;
+    document.documentElement.classList.toggle("vivo", !calmo.matches);
+    document.documentElement.classList.remove("entrada");
+    try { localStorage.animar = calmo.matches ? "nao" : "sim"; } catch {}
+    nome();
+    dispatchEvent(new Event("movimento"));
+  });
+  nome();
 }
 const AVIAO = "M14 0C14-1.2 12-1.8 10-1.8L4-1.8-3-11-6-11-2.5-1.8-8-1.6-10.5-5-12.5-5-11 0-12.5 5-10.5 5-8 1.6-2.5 1.8-6 11-3 11 4 1.8 10 1.8C12 1.8 14 1.2 14 0Z";
 const svg = (tag, attrs) => {
@@ -335,6 +448,7 @@ function decolar(botao) {
   video.addEventListener("play", icone);
   video.addEventListener("pause", icone);
   pausa.addEventListener("click", () => { parado = !video.paused; parado ? video.pause() : tocar(); });
+  addEventListener("movimento", () => { parado = calmo.matches; parado ? video.pause() : tocar(); });
   new IntersectionObserver(es => { const e = es.at(-1); if (!parado) e.isIntersecting ? tocar() : video.pause(); }, { threshold: .2 }).observe(video);
   icone();
 }
@@ -458,7 +572,7 @@ function decolar(botao) {
     ceu.append(tela, risco);
 
     const aviao = new Path2D(AVIAO);
-    let w = 0, h = 0, dpr = 1, passo = null, antes = 0, marcado = 0;
+    let w = 0, h = 0, dpr = 1, passo = null, antes = 0, marcado = 0, parou = 0;
     function medir() {
       w = ceu.clientWidth; h = ceu.clientHeight; dpr = Math.min(1.5, devicePixelRatio || 1);
       for (const t of [tela, risco]) { t.width = Math.round(w * dpr); t.height = Math.round(h * dpr); }
@@ -472,7 +586,7 @@ function decolar(botao) {
       const dt = Math.min(100, agora - antes);
       antes = agora;
       const max = document.documentElement.scrollHeight - innerHeight, n = ROTAS.length;
-      const alvo = calmo.matches ? .35 : (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * (n - .4) + .2;
+      const alvo = calmo.matches ? passo ?? .35 : (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * (n - .4) + .2;
       passo = passo === null || calmo.matches ? alvo : passo + (alvo - passo) * Math.min(1, dt / 350);
       const i = Math.min(n - 1, Math.floor(passo)), f = passo - i;
       const olho = uni(entre(P[i], P[i + 1], f)), nivel = uni([olho[0], olho[1], olho[2] * .55 + .12]);
@@ -505,7 +619,7 @@ function decolar(botao) {
           solto = false;
         }
         g.stroke();
-        const t = calmo.matches ? .5 : (agora / 14000 + k * .37) % 1, j = Math.min(59, Math.floor(t * 60)), m = t * 60 - j;
+        const t = ((calmo.matches ? parou : parou = agora) / 14000 + k * .37 + .13) % 1, j = Math.min(59, Math.floor(t * 60)), m = t * 60 - j;
         const v = r[j].map((x, q) => x + (r[j + 1][q] - x) * m);
         if (!aVista(v)) return;
         const [x, y] = na(v), [x1, y1] = na(r[j + 1]), [x0, y0] = na(r[j]), some = Math.min(1, t * 12, (1 - t) * 12);
@@ -526,6 +640,7 @@ function decolar(botao) {
     }
     function pedir() { if (!marcado) marcado = requestAnimationFrame(quadro); }
     document.addEventListener("visibilitychange", pedir);
+    addEventListener("movimento", pedir);
     new ResizeObserver(medir).observe(ceu);
   }
   iniciar().catch(() => {});
@@ -580,19 +695,25 @@ function decolar(botao) {
 
     const pecas = itens.map((li, i) => {
       const nome = li.dataset.peca, veiculo = ["aviao", "trem_bala", "carro", "navio", "helicoptero", "balao"].includes(nome);
-      const p = { caixa: li.firstElementChild, dados: info.pecas[nome], veiculo, ang: veiculo ? .5 : .35, vel: 0, livre: true, sobe: 0, atraso: i % 3 * 110 };
-      let x0 = 0, t0 = 0;
-      li.addEventListener("pointerdown", e => { p.livre = false; p.vel = 0; x0 = e.clientX; t0 = e.timeStamp; li.setPointerCapture(e.pointerId); pedir(); });
+      const p = { caixa: li.firstElementChild, dados: info.pecas[nome], veiculo, ang: veiculo ? .5 : .35, vel: 0, falta: 0, livre: true, atraso: i % 3 * 110 };
+      let x0 = 0, t0 = 0, andou = 0;
+      li.addEventListener("pointerdown", e => { p.livre = false; p.vel = p.falta = andou = 0; x0 = e.clientX; t0 = e.timeStamp; li.setPointerCapture(e.pointerId); pedir(); });
       li.addEventListener("pointermove", e => {
         if (p.livre) return;
         const d = (e.clientX - x0) * -.012;
         p.ang += d;
+        andou += Math.abs(e.clientX - x0);
         p.vel = d / Math.max(8, e.timeStamp - t0);
         x0 = e.clientX; t0 = e.timeStamp;
       });
-      for (const f of ["pointerup", "pointercancel"]) li.addEventListener(f, () => p.livre = true);
+      for (const f of ["pointerup", "pointercancel"]) li.addEventListener(f, () => {
+        if (f === "pointerup" && !p.livre && andou < 6) p.falta = -Math.PI / 2; // toque simples: um quarto de volta
+        p.livre = true;
+      });
       return p;
     });
+
+    document.getElementById("girar").addEventListener("click", () => { for (const p of pecas) p.falta = -Math.PI / 2; });
 
     let visivel = false, rodando = false, antes = 0, inicio = 0;
     function quadro(agora) {
@@ -608,7 +729,9 @@ function decolar(botao) {
         const r = p.caixa.getBoundingClientRect();
         if (p.livre) {
           p.vel += ((calmo.matches ? 0 : -.0006) - p.vel) * Math.min(1, dt / 500);
-          p.ang += p.vel * dt;
+          const passo = p.falta * (calmo.matches ? 1 : Math.min(1, dt / 140));
+          p.falta -= passo;
+          p.ang += p.vel * dt + passo;
         }
         const t = calmo.matches ? 1 : Math.max(0, Math.min(1, (agora - inicio - p.atraso) / 700)) - 1;
         const s = calmo.matches ? 1 : 1 + 2.6 * t ** 3 + 1.6 * t * t;
@@ -631,7 +754,7 @@ function decolar(botao) {
     function pedir() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
     new IntersectionObserver(es => { const e = es.at(-1); visivel = e.isIntersecting; if (visivel) pedir(); }).observe(lista);
   }
-  const semModelos = () => lista.classList.add("sem3d");
+  const semModelos = () => { lista.classList.add("sem3d"); document.getElementById("girar").hidden = true; };
   const perto = new IntersectionObserver(es => { const e = es.at(-1);
     if (!e.isIntersecting) return;
     perto.disconnect();
