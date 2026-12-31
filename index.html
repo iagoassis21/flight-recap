@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Retrospectiva de voos em vídeo</title>
 <meta name="description" content="Copie o prompt e crie com o Claude um vídeo vertical com as suas viagens do ano.">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#0b7285">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Retrospectiva de voos em vídeo">
@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="pagina/icone.png?v=23a2f748">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600&display=swap" rel="stylesheet">
 <script>
 // Quem pediu menos movimento no sistema vê a página parada. O botão de animações tem prioridade e fica lembrado.
 {
@@ -27,108 +27,104 @@
 }
 </script>
 <style>
-:root { color-scheme: dark; --fundo: #070b14; --painel: #101827; --linha: #243149; --texto: #f2f5fa; --suave: #aab7cb; --rota: #ffd23f; --sai: cubic-bezier(.23, 1, .32, 1); }
-* { box-sizing: border-box; }
-html { background: var(--fundo); scrollbar-color: #3a4a68 var(--fundo); -webkit-tap-highlight-color: transparent; }
+:root { color-scheme: light; --mar: #0b7285; --terra: #f4dca6; --rota: #ff5d3a; --tinta: #0d2b33; --papel: #fffaf0; --sai: cubic-bezier(.23, 1, .32, 1); }
+* { box-sizing: border-box; min-width: 0; }
+html { background: var(--mar); -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 .vivo { scroll-behavior: smooth; }
-::selection { background: var(--rota); color: #11141b; }
+::selection { background: var(--tinta); color: #fff; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-body { margin: 0; color: var(--texto); font: 400 1.0625rem/1.6 Inter, system-ui, sans-serif; }
-#ceu { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100lvh; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
-#ceu.pronto { opacity: 1; }
-#ceu canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.coluna, footer { width: min(100% - 2.5rem, 44rem); margin-inline: auto; }
-h1 { margin: 0 0 1rem; font-size: clamp(2.375rem, 9vw, 4rem); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; text-wrap: balance; }
-h2 { margin: 0 0 1rem; scroll-margin-top: 1.5rem; font-size: 1.625rem; line-height: 1.2; text-wrap: balance; font-weight: 800; letter-spacing: -.02em; }
-section { margin-top: 5rem; }
+body { margin: 0; overflow-x: clip; color: #fff; font: 400 1.125rem/1.55 Jost, "Century Gothic", Futura, system-ui, sans-serif; }
+h1, h2 { margin: 0; font-weight: 600; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.375rem, 3.7vw, 3.75rem); }
+h2 { margin-bottom: 1.25rem; scroll-margin-top: 1.5rem; font-size: clamp(1.875rem, 3.4vw, 2.875rem); }
 p { margin: 0 0 1rem; text-wrap: pretty; }
-a { color: var(--rota); text-underline-offset: .2em; }
-:focus-visible { outline: 3px solid #6fd0ff; outline-offset: 3px; }
-button { cursor: pointer; touch-action: manipulation; font: 600 1.0625rem Inter, system-ui, sans-serif; }
-.copiar { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-width: 14rem; min-height: 3.25rem; padding: .75rem 1.5rem; border: 0; border-radius: .75rem; background: var(--rota); color: #11141b; transition: background .2s, transform .15s var(--sai); }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible, .escolhas label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--tinta); }
+button { cursor: pointer; touch-action: manipulation; font: 600 1.125rem Jost, "Century Gothic", Futura, system-ui, sans-serif; }
+.copiar { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-width: 14rem; min-height: 3.5rem; padding: .5rem 1.75rem; border: 0; border-radius: 1.75rem; background: var(--rota); color: #2b0a02; font-size: 1.1875rem; transition: background .2s, transform .15s var(--sai); }
 .copiar svg { flex: none; }
 .copiar:active { transform: scale(.97); }
-.simples { min-height: 2.75rem; padding: .25rem 0; border: 0; background: none; color: #d3dcea; font-weight: 400; font-size: 1rem; text-decoration: underline; text-decoration-color: #5f7192; text-underline-offset: .25em; }
-@media (hover: hover) { .copiar:hover { background: #ffe07a; } .simples:hover { color: var(--texto); text-decoration-color: currentColor; } a:hover { text-decoration-thickness: 2px; } }
-.depois { max-width: 34rem; margin: 1rem 0 0; padding: .875rem 1.125rem; border: 1px solid #5c5430; border-radius: .75rem; background: #17191c; }
+.simples { min-height: 2.75rem; padding: .25rem 0; border: 0; background: none; color: inherit; font-weight: 400; font-size: 1.0625rem; text-decoration: underline; text-underline-offset: .25em; }
+@media (hover: hover) { .copiar:hover { background: #ff7a5c; } .simples:hover, a:hover { text-decoration-thickness: 2px; } }
+.depois { max-width: 34rem; margin: 1rem 0 0; }
 .depois a { display: inline-block; font-weight: 600; }
 
-.abertura { display: grid; gap: 2.5rem; width: min(100% - 2.5rem, 64rem); margin: 0 auto; padding-top: 3.5rem; }
-.intro { color: #d3dcea; font-size: 1.1875rem; max-width: 34rem; margin-bottom: 1.75rem; }
-.video { width: min(100%, 20rem); margin: 0 auto; }
+/* Abertura: o mapa é o fundo no computador e fica acima do texto no celular */
+.abertura { position: relative; }
+.mapa { display: block; width: 100%; aspect-ratio: 7 / 6; }
+#pais { fill: var(--terra); stroke: var(--mar); stroke-width: .9; }
+.rota { fill: none; stroke: var(--rota); stroke-width: 3; stroke-linecap: round; opacity: .85; }
+.rota.agora { stroke: #fff; stroke-width: 6; opacity: 1; }
+.pino { fill: #fff; stroke: var(--tinta); stroke-width: 2.5; }
+#veiculo { fill: #fff; stroke: var(--tinta); stroke-width: 1; }
+.titulo { max-width: 35rem; margin: 0 max(5vw, 1.25rem); padding-top: .5rem; }
+.intro { margin: 1rem 0 1.375rem; }
+.video { width: min(17rem, 70vw); margin: 2.5rem auto 3.5rem; }
 .moldura { position: relative; }
-.video video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 1.5rem; background: #02040a; box-shadow: 0 0 0 1px var(--linha), 0 0 5rem rgb(63 140 255 / .28); }
-#pausa { position: absolute; right: .75rem; bottom: .75rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(7 11 20 / .72); color: #fff; }
+.video video { display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 1rem; background: #02040a; box-shadow: 0 0 0 5px #fff, 0 18px 40px rgb(4 40 48 / .45); }
+#pausa { position: absolute; right: .625rem; bottom: .625rem; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .72); color: #fff; }
 #pausa svg { display: block; margin: auto; }
-.legenda { margin: .75rem 0 0; color: #d3dcea; font-size: .9375rem; text-align: center; }
-@media (min-width: 52rem) {
-  .abertura { grid-template-columns: 1fr 19rem; align-items: center; gap: 4rem; padding-top: 4rem; }
+.legenda { margin: .875rem 0 0; font-size: 1rem; text-align: center; }
+@media (min-width: 45rem) { .mapa { aspect-ratio: auto; height: min(40vw, 46svh); } .chao { display: grid; grid-template-columns: 1fr 19rem; align-items: center; max-width: 75rem; margin-inline: auto; } .video { width: auto; margin: 1.5rem 5vw 3.5rem 0; } h1 { font-size: clamp(2.375rem, 7vw, 3.5rem); } }
+@media (min-width: 77rem) {
+  .mapa { height: min(50vw, 100svh); min-height: 38rem; }
+  .chao { display: block; max-width: none; }
+  h1 { font-size: clamp(2.375rem, 3.2vw, 3.75rem); }
+  .titulo { position: absolute; left: 3.4vw; bottom: 2.4vw; width: 27vw; margin: 0; }
+  .video { position: absolute; left: 67.5%; bottom: 2.4vw; width: min(13.4vw, 38svh); min-width: 11rem; margin: 0; }
 }
 
-/* Rota que acompanha a rolagem */
-.viagem { position: relative; isolation: isolate; padding-left: 1.75rem; }
-/* Escurece o fundo atrás do texto */
-.viagem::before { content: ""; position: absolute; z-index: -1; inset: -1rem -1.25rem -14rem; background: rgb(7 11 20 / .62); -webkit-mask: linear-gradient(transparent, #000 8rem); mask: linear-gradient(transparent, #000 8rem); }
-@media (min-width: 64rem) { .viagem::before { inset-inline: -16rem; background: linear-gradient(90deg, transparent, rgb(7 11 20 / .18) 5rem, rgb(7 11 20 / .52) 11rem, rgb(7 11 20 / .7) 16rem, rgb(7 11 20 / .7) calc(100% - 16rem), rgb(7 11 20 / .52) calc(100% - 11rem), rgb(7 11 20 / .18) calc(100% - 5rem), transparent); } }
-#rota { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
-#rota path { fill: none; stroke-linecap: round; }
-#falta { stroke: #4a5c7d; stroke-width: 2; stroke-dasharray: .1 8; }
-#feita { stroke: var(--rota); stroke-width: 3; }
-#rota circle { fill: var(--fundo); stroke: #4a5c7d; stroke-width: 2.5; transition: fill .3s, stroke .3s; }
-#rota circle.passou { fill: #fff; stroke: var(--rota); }
-#rota .onda { fill: none; stroke: #fff; opacity: 0; transform-box: fill-box; transform-origin: center; }
-#rota #aviao { fill: #fff; stroke: var(--fundo); stroke-width: 1.2; }
-
-.pecas { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.5rem 0; margin: 0; padding: 0; list-style: none; }
-.pecas canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.pecas li { grid-column: span 3; margin: 0; padding: 0 .25rem; text-align: center; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
-.pecas li:active { cursor: grabbing; }
-.pecas li:nth-child(n + 13) { grid-column: span 2; }
-.pecas .tela { aspect-ratio: 1 / 1.12; }
-.pecas b { display: block; font-weight: 600; line-height: 1.3; }
-.pecas span { display: block; line-height: 1.35; color: var(--suave); font-size: .9375rem; }
-.sem3d .tela, .sem3d canvas { display: none; }
-@media (max-width: 22rem) { .pecas li:nth-child(n + 13) { grid-column: span 3; } }
-@media (min-width: 40rem) { .pecas li { grid-column: span 2; } .viagem { padding-left: 0; } }
+.banda { padding: clamp(2.5rem, 6vw, 5.5rem) max(5vw, 1.25rem); }
+.miolo { max-width: 75rem; margin-inline: auto; }
+.areia { background: var(--terra); color: var(--tinta); }
+.duas { display: grid; gap: 3rem clamp(2.25rem, 6vw, 6rem); align-items: start; }
+.passos { margin: 0 0 1rem; padding: 0; list-style: none; }
+.passos li { position: relative; padding: 0 0 1.875rem 3rem; font-size: 1.25rem; line-height: 1.4; }
+.passos li::before { content: ""; position: absolute; z-index: 1; left: .375rem; top: .3rem; width: .875rem; height: .875rem; box-sizing: content-box; margin: -4px; border: 4px solid var(--rota); border-radius: 50%; background: var(--terra); }
+.passos li:not(:last-child)::after { content: ""; position: absolute; left: calc(.8125rem - 2px); top: 1.6rem; bottom: -.1rem; border-left: 4px dotted var(--rota); }
+details { border-radius: 1rem; background: var(--papel); }
+summary { padding: .75rem 1.25rem; border-radius: 1rem; font-weight: 600; cursor: pointer; }
+details ul { margin: 0; padding: 0 1.25rem .75rem 2.5rem; }
+li { margin-bottom: .6rem; }
+b { font-weight: 600; }
 
 .opcoes { display: grid; gap: 1.25rem; margin: 0 0 1.75rem; }
-fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+fieldset { margin: 0; padding: 0; border: 0; }
 legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
 .escolhas { display: flex; flex-wrap: wrap; gap: .5rem; }
-.escolhas label { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .375rem 1rem; border: 1px solid #5f7192; border-radius: .75rem; background: var(--painel); cursor: pointer; touch-action: manipulation; transition: background .15s, border-color .15s; }
+.escolhas label { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .25rem 1rem; border: 1.5px solid #8a7440; border-radius: 1.375rem; background: var(--papel); cursor: pointer; touch-action: manipulation; transition: background .15s, border-color .15s; }
 .escolhas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.escolhas label:has(:checked) { border-color: var(--rota); background: #2b2a1f; color: var(--rota); box-shadow: inset 0 0 0 1px var(--rota); }
-.escolhas label:has(:focus-visible) { outline: 3px solid #6fd0ff; outline-offset: 3px; }
-@media (hover: hover) { .escolhas label:hover { border-color: var(--texto); } .escolhas label:has(:checked):hover { border-color: var(--rota); } }
-.papel { position: relative; margin-top: 1.5rem; }
+.escolhas label:has(:checked) { border-color: var(--tinta); background: var(--tinta); color: #fff; }
+@media (hover: hover) { .escolhas label:hover { border-color: var(--tinta); } }
+.papel { margin-top: 1.75rem; padding: 1.5rem; border-radius: 1rem; background: var(--papel); }
 .js .papel:not(.aberto) pre { max-height: 17rem; overflow: hidden; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
 html:not(.js) :is(.opcoes, .copiar, .simples) { display: none; }
-details { margin-top: 1.5rem; border: 1px solid var(--linha); border-radius: .75rem; background: var(--painel); }
-summary { padding: .75rem 1.125rem; border-radius: .75rem; font-weight: 600; cursor: pointer; }
-summary::marker { color: var(--rota); }
-details ul { padding: 0 1.125rem .75rem 2.4rem !important; }
-pre { margin: 0; padding: 1.25rem; border: 1px solid var(--linha); border-radius: .75rem; background: var(--painel); font: 400 .9375rem/1.65 Inter, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
-mark { border-radius: .25rem; background: rgb(255 210 63 / .16); color: var(--rota); }
-ol, section ul:not(.pecas) { margin: 0; padding-left: 1.4rem; }
-li { margin-bottom: .6rem; padding-left: .25rem; }
-li::marker { color: var(--rota); font-weight: 600; }
-footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); color: var(--suave); font-size: .9375rem; }
+pre { margin: 0; font: inherit; font-size: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+mark { padding: 0 .2em; border-radius: .25rem; background: #ffc9b8; color: inherit; }
 
-.entrada :is(.abertura h1, .abertura .intro, .abertura .copiar, .video) { animation: subir .9s cubic-bezier(.16, 1, .3, 1) backwards; }
-.entrada .abertura .intro { animation-delay: .1s; }
-.entrada .abertura .copiar { animation-delay: .2s; }
-.entrada .abertura .video { animation-name: chegar; animation-duration: 1.2s; animation-delay: .15s; }
-.vivo .onda.passou { animation: onda .9s ease-out; }
+.pecas { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 0; margin: .5rem 0 0; padding: 0; list-style: none; }
+.pecas canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pecas li { margin: 0; padding: 0 .25rem; text-align: center; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.pecas li:active { cursor: grabbing; }
+.pecas .tela { max-width: 15rem; margin-inline: auto; aspect-ratio: 1 / 1.12; }
+.pecas b { display: block; font-size: 1.25rem; line-height: 1.3; }
+.pecas span { display: block; line-height: 1.35; font-size: 1.0625rem; }
+.sem3d .tela, .sem3d canvas { display: none; }
+@media (min-width: 50rem) { .duas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pecas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.fim ul { margin: 0; padding-left: 1.25rem; }
+footer { padding-top: 2rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); font-size: 1rem; }
+
+.entrada :is(.titulo, .video) { animation: subir .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+.entrada .video { animation-delay: .15s; }
 @keyframes subir { from { opacity: 0; transform: translateY(1.75rem); } }
-@keyframes chegar { from { opacity: 0; transform: translateY(3rem) scale(.94); } }
-@keyframes onda { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(5); } }
 </style>
 </head>
 <body>
-<div id="ceu" aria-hidden="true"></div>
 <main>
 <div class="abertura">
-<div>
+<svg class="mapa" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa com a rota do vídeo de exemplo, saindo do Recife e dando a volta ao mundo"></svg>
+<div class="chao">
+<div class="titulo">
 <h1>Suas viagens do ano em um vídeo</h1>
 <p class="intro">Copie o prompt, cole no Claude e receba um vídeo vertical com um globo 3D, seus voos e outros trajetos, e o total de quilômetros.</p>
 <button type="button" class="copiar" data-copiar>Copiar o prompt</button>
@@ -137,18 +133,18 @@ footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env
 </div>
 <div class="video">
 <div class="moldura">
-<video id="video" src="pagina/exemplo.mp4?v=bba9e037" poster="pagina/capa.jpg?v=bac859a0" muted loop playsinline preload="metadata" aria-label="Vídeo de exemplo: uma volta ao mundo saindo do Recife, com avião, carro, navio, helicóptero, trem-bala e balão, e o resumo final com o total de quilômetros"></video>
+<video id="video" src="pagina/exemplo.mp4?v=40397bf4" poster="pagina/capa.jpg?v=cc92de48" muted loop playsinline preload="metadata" aria-label="Vídeo de exemplo: uma volta ao mundo saindo do Recife, com avião, carro, navio, helicóptero, trem-bala, trem, balão e ônibus, e o resumo final com o total de quilômetros"></video>
 <button type="button" id="pausa" aria-label="Reproduzir o vídeo"></button>
 </div>
 <p class="legenda">Exemplo com viagens fictícias.</p>
 </div>
 </div>
-<div class="coluna viagem">
-<svg id="rota" aria-hidden="true"></svg>
+</div>
 
+<div class="banda areia"><div class="miolo duas">
 <section>
 <h2>Como usar</h2>
-<ol>
+<ol class="passos">
 <li>Copie o prompt e cole em uma conversa nova no <a href="https://claude.ai/new">Claude</a>.</li>
 <li>Informe suas viagens: conecte o Gmail e a Google Agenda, anexe prints ou digite uma lista.</li>
 <li>Responda às perguntas do Claude e confira a lista de trechos.</li>
@@ -163,7 +159,6 @@ footer { position: relative; margin-top: 4rem; padding: 1.5rem 0 calc(2rem + env
 </ul>
 </details>
 </section>
-
 <section>
 <h2 id="prompt">Seu prompt</h2>
 <p>Responda aqui, se quiser, e o texto se ajusta sozinho. O que ficar para depois, o Claude pergunta.</p>
@@ -247,8 +242,8 @@ ROTAS E AVIÃO
   - <mark>[outra companhia]</mark>: <mark>[modelo]</mark>
 
 OUTROS TRANSPORTES
-- Use um trem-bala, trem, carro, navio, helicóptero ou balão em 3D no lugar do avião, conforme o trecho.
-- Trem, carro e navio vão rentes ao chão ou à água, sem arco. O navio contorna a costa, sem passar por cima da terra.
+- Use um trem-bala, trem, carro, ônibus, navio, helicóptero ou balão em 3D no lugar do avião, conforme o trecho.
+- Trem, carro, ônibus e navio vão rentes ao chão ou à água, sem arco. O navio contorna a costa, sem passar por cima da terra.
 - Passeio de balão ou helicóptero que sai e volta para o mesmo lugar vira uma volta sobre a cidade.
 - Se a cidade não tiver aeroporto, mostre só a bandeira e o nome.
 
@@ -270,8 +265,9 @@ REVISÃO
 <button type="button" class="simples" id="abrir" aria-expanded="false" aria-controls="texto">Ver o prompt completo</button>
 </div>
 </section>
+</div></div>
 
-<section>
+<section class="banda"><div class="miolo">
 <h2>O que aparece no caminho</h2>
 <p>Cada cidade pode ganhar um ponto turístico em 3D, que surge na primeira vez que você chega. Toque em um modelo ou arraste para girar.</p>
 <button type="button" class="simples" id="girar">Girar todos</button>
@@ -290,13 +286,16 @@ REVISÃO
 <li data-peca="curitiba"><div class="tela"></div><b>Curitiba</b><span>Jardim Botânico</span></li>
 <li data-peca="aviao"><div class="tela"></div><b>Avião</b><span>nas cores da companhia</span></li>
 <li data-peca="trem_bala"><div class="tela"></div><b>Trem-bala</b><span>rente ao chão</span></li>
+<li data-peca="trem"><div class="tela"></div><b>Trem</b><span>segue os trilhos</span></li>
 <li data-peca="carro"><div class="tela"></div><b>Carro</b><span>para as estradas</span></li>
+<li data-peca="onibus"><div class="tela"></div><b>Ônibus</b><span>de cidade em cidade</span></li>
 <li data-peca="navio"><div class="tela"></div><b>Navio</b><span>contorna a costa</span></li>
 <li data-peca="helicoptero"><div class="tela"></div><b>Helicóptero</b><span>para trajetos curtos</span></li>
 <li data-peca="balao"><div class="tela"></div><b>Balão</b><span>para os passeios</span></li>
 </ul>
-</section>
+</div></section>
 
+<div class="banda areia fim"><div class="miolo duas">
 <section>
 <h2>Antes de postar</h2>
 <ul>
@@ -304,14 +303,13 @@ REVISÃO
 <li>Confira se os textos não ficam embaixo dos botões do Instagram.</li>
 </ul>
 </section>
-
 <section>
 <h2>Prefere usar o código?</h2>
 <p>O repositório tem um gerador pronto em Python: você preenche suas viagens em um arquivo e cria o vídeo no computador. <a href="https://github.com/iagoassis21/flight-recap#com-o-c%C3%B3digo">Ver o código no GitHub</a></p>
 </section>
-</div>
+</div></div>
 </main>
-<footer>Feito por <a href="https://github.com/iagoassis21">Iago Gonçalves</a>. Imagens de satélite: NASA Blue Marble. Projeto sem ligação com as companhias aéreas.</footer>
+<footer class="banda"><div class="miolo">Feito por <a href="https://github.com/iagoassis21">Iago Gonçalves</a>. Imagens de satélite: NASA Blue Marble. Projeto sem ligação com as companhias aéreas.</div></footer>
 <div id="aviso" class="oculto" role="status"></div>
 <script>
 const texto = document.getElementById("texto"), aviso = document.getElementById("aviso");
@@ -423,7 +421,7 @@ const svg = (tag, attrs) => {
 function decolar(botao) {
   if (calmo.matches || !botao.animate) return;
   const r = botao.getBoundingClientRect(), a = svg("svg", { width: 44, height: 44, viewBox: "-16 -16 32 32" });
-  a.append(svg("path", { d: AVIAO, fill: "#fff" }));
+  a.append(svg("path", { d: AVIAO, fill: "#fff", stroke: "#0d2b33", "stroke-width": 1 }));
   a.style.cssText = `position:fixed;z-index:9;left:${r.right - 40}px;top:${r.top - 10}px;pointer-events:none`;
   document.body.append(a);
   const q = [];
@@ -453,199 +451,6 @@ function decolar(botao) {
   icone();
 }
 
-// Rota: liga os títulos das seções, e o avião avança com a rolagem.
-{
-  const area = document.querySelector(".viagem"), rota = document.getElementById("rota");
-  const falta = svg("path", { id: "falta" }), feita = svg("path", { id: "feita" }), aviao = svg("path", { id: "aviao", d: AVIAO });
-  let paradas = [], pontos = [], total = 0, atual = null, topo = 0, altura = 0, rodando = false;
-
-  function montar() {
-    const caixa = area.getBoundingClientRect(), largo = caixa.left > 110;
-    const x = largo ? -48 : 2, barriga = largo ? Math.min(70, caixa.left - 90) : 7;
-    topo = caixa.top + scrollY;
-    altura = area.offsetHeight;
-    const ys = [...area.querySelectorAll("h2")].map(h => { const r = h.getBoundingClientRect(); return r.top + r.height / 2 - caixa.top; });
-    ys.push(altura - 6);
-    let d = `M${x} ${ys[0]}`;
-    for (let i = 1; i < ys.length; i++) {
-      const v = (ys[i] - ys[i - 1]) / 3, b = x - (i % 2 ? barriga : largo ? -14 : -5) * 1.33;
-      d += `C${b} ${ys[i - 1] + v} ${b} ${ys[i] - v} ${x} ${ys[i]}`;
-    }
-    falta.setAttribute("d", d);
-    feita.setAttribute("d", d);
-    total = falta.getTotalLength();
-    pontos = Array.from({ length: 401 }, (_, i) => falta.getPointAtLength(total * i / 400));
-    paradas = ys.map(y => ({ y, c: svg("circle", { cx: x, cy: y, r: 5.5 }), o: svg("circle", { cx: x, cy: y, r: 6, class: "onda" }) }));
-    rota.replaceChildren(falta, feita, ...paradas.flatMap(p => [p.o, p.c]), aviao);
-    atual = null;
-    pedir();
-  }
-
-  function quadro() {
-    const max = document.documentElement.scrollHeight - innerHeight, s = max > 0 ? Math.min(1, scrollY / max) : 1;
-    const alvo = Math.max(paradas[0].y, Math.min(altura - 6, scrollY + innerHeight * (.45 + .55 * s ** 3) - topo));
-    atual = atual === null || calmo.matches ? alvo : atual + (alvo - atual) * .11;
-    if (Math.abs(alvo - atual) < .3) atual = alvo;
-    let i = pontos.findIndex(p => p.y >= atual);
-    if (i < 1) i = i < 0 ? 400 : 1;
-    const a = pontos[i - 1], b = pontos[i], f = Math.max(0, Math.min(1, (atual - a.y) / (b.y - a.y || 1)));
-    feita.setAttribute("stroke-dasharray", `${total * (i - 1 + f) / 400} ${total}`);
-    aviao.setAttribute("transform", `translate(${a.x + (b.x - a.x) * f} ${atual}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 57.296})`);
-    for (const p of paradas) for (const e of [p.c, p.o]) e.classList.toggle("passou", atual >= p.y - 1);
-    rodando = atual !== alvo;
-    if (rodando) requestAnimationFrame(quadro);
-  }
-  function pedir() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
-
-  new ResizeObserver(montar).observe(area);
-  addEventListener("resize", montar);
-  addEventListener("scroll", pedir, { passive: true });
-}
-
-// Fundo: a Terra com rotas e aviões. Gira com a rolagem e, sem animações, fica parada.
-{
-  const ceu = document.getElementById("ceu");
-  const VS = "attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }";
-  const FS = `precision highp float;
-    uniform vec2 tam, c; uniform float raio; uniform mat3 giro; uniform sampler2D mapa;
-    float grao(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
-    void main() {
-      vec2 q = (vec2(gl_FragCoord.x, tam.y - gl_FragCoord.y) - c) / raio;
-      float d = length(q);
-      vec3 cor = vec3(.027, .043, .078);
-      vec2 g = floor(gl_FragCoord.xy / 3.);
-      if (d > 1.) cor += step(.9985, grao(g)) * grao(g + 7.) * .5;
-      cor += vec3(.10, .30, .62) * exp(-max(d - 1., 0.) * 16.) * .75;
-      if (d < 1.) {
-        vec3 n = vec3(q.x, -q.y, sqrt(1. - d * d)), v = giro * n;
-        vec2 uv = vec2(atan(v.y, v.x) / 6.2831853 + .5, acos(clamp(v.z, -1., 1.)) / 3.14159265);
-        vec3 t = texture2D(mapa, uv).rgb;
-        vec3 chao = t * (.20 + .24 * n.z) + vec3(.10, .30, .62) * pow(1. - n.z, 3.) * .75;
-        cor = mix(cor, chao, smoothstep(1., 1. - 1.5 / raio, d));
-      }
-      gl_FragColor = vec4(cor, 1.);
-    }`;
-  // Uma volta ao mundo: a página vai de uma cidade à outra conforme rola.
-  const CIDADES = [[-8, -35], [42, 12], [30, 31], [25, 55], [-34, 151], [34, -118], [41, -74], [-8, -35]];
-  const CORES = ["#ff7a6e", "#ffd23f", "#8df08a", "#7fd4ff", "#ff7a6e", "#ffd23f", "#c9a0ff"];
-  const ponto = ([la, lo]) => { la *= Math.PI / 180; lo *= Math.PI / 180; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; };
-  const esc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  const uni = a => { const l = Math.hypot(...a); return a.map(x => x / l); };
-  const entre = (a, b, t) => {
-    const w = Math.acos(Math.max(-1, Math.min(1, esc(a, b)))), s = Math.sin(w);
-    return a.map((x, i) => (x * Math.sin((1 - t) * w) + b[i] * Math.sin(t * w)) / s);
-  };
-  const P = CIDADES.map(ponto);
-  const ROTAS = P.slice(1).map((b, i) => Array.from({ length: 61 }, (_, k) => {
-    const alto = 1 + .16 * Math.sin(Math.PI * k / 60) * Math.acos(esc(P[i], b)) / 1.6;
-    return entre(P[i], b, k / 60).map(x => x * alto);
-  }));
-
-  async function iniciar() {
-    const tela = document.createElement("canvas"), risco = document.createElement("canvas");
-    const gl = tela.getContext("webgl", { antialias: false, powerPreference: "low-power" }), g = risco.getContext("2d");
-    if (!gl) return;
-    const img = new Image();
-    img.src = "pagina/terra.jpg?v=30afd0e2";
-    await img.decode();
-    const prog = gl.createProgram();
-    for (const [tipo, fonte] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
-      const s = gl.createShader(tipo);
-      gl.shaderSource(s, fonte);
-      gl.compileShader(s);
-      gl.attachShader(prog, s);
-    }
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-    gl.useProgram(prog);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.bindAttribLocation(prog, 0, "p");
-    gl.vertexAttribPointer(gl.getAttribLocation(prog, "p"), 2, gl.FLOAT, false, 0, 0);
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const u = nome => gl.getUniformLocation(prog, nome), uTam = u("tam"), uC = u("c"), uRaio = u("raio"), uGiro = u("giro");
-    ceu.append(tela, risco);
-
-    const aviao = new Path2D(AVIAO);
-    let w = 0, h = 0, dpr = 1, passo = null, antes = 0, marcado = 0, parou = 0;
-    function medir() {
-      w = ceu.clientWidth; h = ceu.clientHeight; dpr = Math.min(1.5, devicePixelRatio || 1);
-      for (const t of [tela, risco]) { t.width = Math.round(w * dpr); t.height = Math.round(h * dpr); }
-      pedir();
-    }
-
-    function quadro(agora) {
-      marcado = 0;
-      if (document.hidden) return;
-      if (!calmo.matches && agora - antes < 30) return pedir();
-      const dt = Math.min(100, agora - antes);
-      antes = agora;
-      const max = document.documentElement.scrollHeight - innerHeight, n = ROTAS.length;
-      const alvo = calmo.matches ? passo ?? .35 : (max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0) * (n - .4) + .2;
-      passo = passo === null || calmo.matches ? alvo : passo + (alvo - passo) * Math.min(1, dt / 350);
-      const i = Math.min(n - 1, Math.floor(passo)), f = passo - i;
-      const olho = uni(entre(P[i], P[i + 1], f)), nivel = uni([olho[0], olho[1], olho[2] * .55 + .12]);
-      const leste = uni([-nivel[1], nivel[0], 0]);
-      const norte = [nivel[1] * leste[2] - nivel[2] * leste[1], nivel[2] * leste[0] - nivel[0] * leste[2], nivel[0] * leste[1] - nivel[1] * leste[0]];
-      const raio = Math.max(w * .52, Math.min(w * .95, h * .62)), cx = w * .5, cy = h * .56 + raio * .28;
-
-      gl.viewport(0, 0, tela.width, tela.height);
-      gl.uniform2f(uTam, tela.width, tela.height);
-      gl.uniform2f(uC, cx * dpr, cy * dpr);
-      gl.uniform1f(uRaio, raio * dpr);
-      gl.uniformMatrix3fv(uGiro, false, [...leste, ...norte, ...nivel]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      const na = p => [cx + raio * esc(p, leste), cy - raio * esc(p, norte)];
-      const aVista = p => esc(p, nivel) > 0 || Math.hypot(esc(p, leste), esc(p, norte)) > 1;
-      g.lineCap = "round";
-      ROTAS.forEach((r, k) => {
-        g.strokeStyle = CORES[k];
-        g.globalAlpha = w < 700 ? .28 : .45;
-        g.lineWidth = 2;
-        g.beginPath();
-        let solto = true;
-        for (const p of r) {
-          if (!aVista(p)) { solto = true; continue; }
-          const [x, y] = na(p);
-          solto ? g.moveTo(x, y) : g.lineTo(x, y);
-          solto = false;
-        }
-        g.stroke();
-        const t = ((calmo.matches ? parou : parou = agora) / 14000 + k * .37 + .13) % 1, j = Math.min(59, Math.floor(t * 60)), m = t * 60 - j;
-        const v = r[j].map((x, q) => x + (r[j + 1][q] - x) * m);
-        if (!aVista(v)) return;
-        const [x, y] = na(v), [x1, y1] = na(r[j + 1]), [x0, y0] = na(r[j]), some = Math.min(1, t * 12, (1 - t) * 12);
-        g.save();
-        g.translate(x, y);
-        g.rotate(Math.atan2(y1 - y0, x1 - x0));
-        g.scale(1.25 * some, 1.25 * some);
-        g.globalAlpha = w < 700 ? .45 : .75;
-        g.fillStyle = "#fff";
-        g.fill(aviao);
-        g.restore();
-      });
-      g.globalAlpha = .8;
-      g.fillStyle = "#fff";
-      for (const p of P) if (esc(p, nivel) > 0) { const [x, y] = na(p); g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
-      ceu.classList.add("pronto");
-      if (!calmo.matches) pedir();
-    }
-    function pedir() { if (!marcado) marcado = requestAnimationFrame(quadro); }
-    document.addEventListener("visibilitychange", pedir);
-    addEventListener("movimento", pedir);
-    new ResizeObserver(medir).observe(ceu);
-  }
-  iniciar().catch(() => {});
-}
-
 // Modelos 3D: um canvas só, com um recorte para cada peça.
 {
   const lista = document.querySelector(".pecas"), itens = [...lista.children];
@@ -663,7 +468,7 @@ function decolar(botao) {
     const tela = document.createElement("canvas"), gl = tela.getContext("webgl", { antialias: true });
     if (!gl) throw 0;
     const baixar = async cache => {
-      const r = await fetch("pagina/modelos.bin?v=c9f77a4a", { cache });
+      const r = await fetch("pagina/modelos.bin?v=35d9f493", { cache });
       if (!r.ok) throw 0;
       const buf = await r.arrayBuffer(), n = new DataView(buf).getUint32(0, true);
       return [buf, n, JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)))];
@@ -694,7 +499,7 @@ function decolar(botao) {
     lista.append(tela);
 
     const pecas = itens.map((li, i) => {
-      const nome = li.dataset.peca, veiculo = ["aviao", "trem_bala", "carro", "navio", "helicoptero", "balao"].includes(nome);
+      const nome = li.dataset.peca, veiculo = ["aviao", "trem_bala", "trem", "carro", "onibus", "navio", "helicoptero", "balao"].includes(nome);
       const p = { caixa: li.firstElementChild, dados: info.pecas[nome], veiculo, ang: veiculo ? .5 : .35, vel: 0, falta: 0, livre: true, atraso: i % 3 * 110 };
       let x0 = 0, t0 = 0, andou = 0;
       li.addEventListener("pointerdown", e => { p.livre = false; p.vel = p.falta = andou = 0; x0 = e.clientX; t0 = e.timeStamp; li.setPointerCapture(e.pointerId); pedir(); });
@@ -761,6 +566,66 @@ function decolar(botao) {
     iniciar().catch(semModelos);
   }, { rootMargin: "600px" });
   perto.observe(lista);
+}
+</script>
+<script src="pagina/mapa.js?v=2f27bca4"></script>
+<script>
+// Mapa da abertura: a rota do exemplo, com o avião acompanhando o vídeo.
+if (typeof TERRA === "string") {
+  const mapa = document.querySelector(".mapa"), video = document.getElementById("video");
+  const L = 2000, TOPO = 558.2; // Miller, até 78° norte
+  // A borda do mapa fica em 170° leste, para o Pacífico inteiro servir de fundo ao título.
+  const px = ([lo, la]) => [((lo - 170 + 720) % 360) / 360 * L, TOPO - 1.25 * Math.log(Math.tan(Math.PI / 4 + .4 * la * Math.PI / 180)) * L / (2 * Math.PI)];
+  const risco = pontos => {
+    let d = "", antes = null;
+    for (const p of pontos) {
+      const q = px(p);
+      d += (antes && Math.abs(q[0] - antes[0]) < 900 ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1);
+      antes = q;
+    }
+    return d;
+  };
+  const MINIATURAS = [
+    ["pagina/mini_nova_york.webp?v=04ab4223", -74, 40.7],
+    ["pagina/mini_chichen_itza.webp?v=0d63d0b6", -88.5, 20.7],
+    ["pagina/mini_buenos_aires.webp?v=ed9cc0d9", -58.4, -34.6],
+    ["pagina/mini_rio.webp?v=55a7931b", -43.2, -22.9],
+    ["pagina/mini_roma.webp?v=efac6e26", 12.5, 41.9],
+    ["pagina/mini_gize.webp?v=a98c5055", 31.1, 30],
+    ["pagina/mini_burj_khalifa.webp?v=a4963986", 55.3, 25.2],
+    ["pagina/mini_agra.webp?v=07ea6b88", 78, 27.2],
+    ["pagina/mini_kyoto.webp?v=c7adc692", 135.8, 35],
+    ["pagina/mini_sydney.webp?v=684a0c80", 151.2, -33.9],
+  ];
+  const cidades = new Map(TRECHOS.flatMap(t => [t.linha[0], t.linha.at(-1)]).map(p => [p.join(), px(p)]));
+  mapa.innerHTML = `<defs><path id="pais" d="${TERRA}"/></defs><use href="#pais" x="${L - 1944.4}"/><use href="#pais" x="-1944.4"/>` +
+    TRECHOS.map(t => `<path class="rota" d="${risco(t.linha)}"/>`).join("") +
+    [...cidades.values()].map(([x, y]) => `<circle class="pino" cx="${x}" cy="${y}" r="6"/>`).join("") +
+    MINIATURAS.map(([arq, lo, la]) => { const [x, y] = px([lo, la]); return `<image href="${arq}" data-x="${x}" data-y="${y}" preserveAspectRatio="xMidYMax meet"/>`; }).join("") +
+    `<g id="lugar"><path id="veiculo" d="${AVIAO}"/></g>`;
+  const rotas = [...mapa.querySelectorAll(".rota")], lugar = document.getElementById("lugar");
+  let escala = 1.7, rodando = false;
+  function andar() {
+    const s = video.currentTime, atual = TRECHOS.findLastIndex(t => s >= t.ini), t = TRECHOS[Math.max(0, atual)];
+    const f = Math.max(0, Math.min(1, (s - t.ini) / (t.fim - t.ini))), n = t.linha.length - 1, k = Math.min(n - 1, Math.floor(f * n));
+    const a = px(t.linha[k]), b = px(t.linha[k + 1]), m = Math.abs(a[0] - b[0]) > 900 ? 0 : f * n - k;
+    const giro = m || Math.abs(a[0] - b[0]) < 900 ? Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3 : 0;
+    lugar.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * m} ${a[1] + (b[1] - a[1]) * m}) rotate(${giro}) scale(${escala})`);
+    rotas.forEach((r, i) => r.classList.toggle("agora", i === atual && s < t.fim && s > 0));
+    rodando = !video.paused;
+    if (rodando) requestAnimationFrame(andar);
+  }
+  const pedir = () => { if (!rodando) { rodando = true; requestAnimationFrame(andar); } };
+  for (const e of ["play", "pause", "seeked"]) video.addEventListener(e, pedir);
+  function medir() {
+    const perto = innerWidth < 720, t = perto ? 170 : 108;
+    mapa.setAttribute("viewBox", perto ? "330 130 1050 900" : "0 60 2000 1000");
+    escala = perto ? 2.6 : 1.7;
+    for (const i of mapa.querySelectorAll("image")) for (const [k, v] of Object.entries({ width: t, height: t, x: i.dataset.x - t / 2, y: i.dataset.y - t * .9 })) i.setAttribute(k, v);
+    pedir();
+  }
+  addEventListener("resize", medir);
+  medir();
 }
 </script>
 </body>

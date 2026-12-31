@@ -1,6 +1,6 @@
 # Retrospectiva de voos em vídeo ✈️
 
-Prompt para criar com o [Claude](https://claude.ai) um vídeo vertical com as suas viagens do ano: um globo 3D com imagens de satélite, as siglas dos aeroportos, um avião, trem, carro, navio, helicóptero ou balão seguindo cada rota e pontos turísticos em 3D.
+Crie um vídeo vertical com as suas viagens do ano, pronto para o Instagram: um globo 3D com imagens de satélite, cada trajeto percorrido por um avião ou outro transporte em 3D, os pontos turísticos por onde você passou e o total de quilômetros no final.
 
 **[Abrir a página com o botão de copiar o prompt](https://iagoassis21.github.io/flight-recap/)**
 
@@ -10,6 +10,28 @@ O vídeo é gerado por código, sem app de edição. Há dois jeitos de fazer o 
 
 1. **[Com o prompt](#com-o-prompt):** o Claude encontra seus voos e cria o vídeo para você.
 2. **[Com o código](#com-o-código):** você preenche um arquivo com seus voos e gera o vídeo no computador.
+
+## Nesta página
+
+- [O que aparece no vídeo](#o-que-aparece-no-vídeo)
+- [Com o prompt](#com-o-prompt): [o que você precisa](#o-que-você-precisa), [como usar](#como-usar), [prompt](#prompt), [ajustes](#ajustes-que-valem-pedir) e [problemas comuns](#problemas-comuns)
+- [Com o código](#com-o-código): [instalação](#o-que-instalar), [como gerar](#como-gerar), [suas viagens](#suas-viagens), [transportes](#outros-transportes), [pontos turísticos](#pontos-turísticos), [aviões](#modelos-de-avião) e [companhias](#companhias)
+- [Como mudar o projeto](#como-mudar-o-projeto)
+- [Antes de postar](#antes-de-postar)
+- [Créditos](#créditos)
+
+# O que aparece no vídeo
+
+- **Globo 3D** com imagens de satélite da NASA. A câmera se aproxima nos trechos curtos e se afasta nos longos.
+- **Oito transportes em 3D**, sempre na ponta da linha. O avião usa o formato do modelo e as cores da companhia, sem logotipos.
+- **24 pontos turísticos em 3D**, como o Cristo Redentor, a Torre Eiffel e as Pirâmides de Gizé. Cada um aparece na primeira vez que você chega à cidade.
+- **Etiquetas** com a bandeira, a sigla do aeroporto e a cidade.
+- **Contador** com o mês, o número do voo e os quilômetros.
+- **Resumo no final:** quilômetros, voltas ao redor da Terra, voos, outros trechos, aeroportos e países.
+
+![Avião, trem-bala, trem, carro, ônibus, navio, helicóptero e balão em 3D](transportes.jpg)
+
+O arquivo sai em MP4 vertical, 1080x1920, 30 quadros por segundo e sem som, para você pôr a música no Instagram. A duração depende do número de trechos: 26 trechos com pontos turísticos em 6 cidades dão cerca de 40 segundos, e dá para acelerar.
 
 # Com o prompt
 
@@ -25,11 +47,11 @@ O vídeo é gerado por código, sem app de edição. Há dois jeitos de fazer o 
 
 ## Como usar
 
-1. Copie o prompt abaixo e cole em uma conversa nova. A conversa anônima não serve, porque não executa código.
+1. Copie o prompt na [página](https://iagoassis21.github.io/flight-recap/) ou logo abaixo, e cole em uma conversa nova. Na página, você escolhe o ano, de onde vêm os voos e a duração, e o texto se ajusta sozinho.
 2. Se quiser, troque o que está entre `[colchetes]`. O que você deixar, o Claude pergunta.
 3. Se tiver, anexe prints dos seus voos ou um vídeo de referência.
-4. Confira a lista de voos antes de aprovar o vídeo.
-5. Peça ajustes até ficar do seu jeito.
+4. Confira a lista de voos antes de aprovar o vídeo e escolha os pontos turísticos.
+5. Espere o vídeo, que leva alguns minutos, e peça ajustes até ficar do seu jeito.
 
 ## Prompt
 
@@ -83,8 +105,8 @@ ROTAS E AVIÃO
   - [outra companhia]: [modelo]
 
 OUTROS TRANSPORTES
-- Use um trem-bala, trem, carro, navio, helicóptero ou balão em 3D no lugar do avião, conforme o trecho.
-- Trem, carro e navio vão rentes ao chão ou à água, sem arco. O navio contorna a costa, sem passar por cima da terra.
+- Use um trem-bala, trem, carro, ônibus, navio, helicóptero ou balão em 3D no lugar do avião, conforme o trecho.
+- Trem, carro, ônibus e navio vão rentes ao chão ou à água, sem arco. O navio contorna a costa, sem passar por cima da terra.
 - Passeio de balão ou helicóptero que sai e volta para o mesmo lugar vira uma volta sobre a cidade.
 - Se a cidade não tiver aeroporto, mostre só a bandeira e o nome.
 
@@ -113,6 +135,17 @@ REVISÃO
 - "Mostre a [Sagrada Família] quando eu chegar em [Barcelona]."
 - "Use este vídeo como referência de estilo."
 
+## Problemas comuns
+
+| O que aconteceu | O que fazer |
+| --- | --- |
+| O Claude não abriu o repositório ou não instalou os pacotes | Ative **Allow network egress** nas configurações dele, em Capabilities, e comece uma conversa nova |
+| O Claude diz que não consegue gerar o vídeo | A conversa precisa executar código e criar arquivos. A conversa anônima não serve |
+| Faltou um voo | Mande um print ou escreva o trecho. Nem toda reserva chega ao e-mail |
+| O navio passou por cima da terra | Peça para ele contornar a costa |
+| O avião saiu todo branco | A companhia não está na lista. Diga as cores dela |
+| O vídeo ficou diferente do exemplo | O resultado pode mudar um pouco a cada vez. Diga o que ajustar na mesma conversa |
+
 # Com o código
 
 ## O que instalar
@@ -135,9 +168,35 @@ python gerar.py --previa     # salva previa.jpg, com um quadro por trecho
 python gerar.py              # salva retrospectiva.mp4
 ```
 
+A primeira execução monta o globo e demora cerca de um minuto a mais. Depois, o tempo depende dos núcleos do processador: com 2, um vídeo de 40 segundos leva uns 7 minutos.
+
+| Opção | O que faz |
+| --- | --- |
+| `python gerar.py meus-voos.json` | Usa outro arquivo de viagens |
+| `-o meu-video.mp4` | Escolhe o nome do vídeo |
+| `--previa` | Salva só `previa.jpg`, para conferir antes |
+| `--ponto rio` | Salva `ponto.jpg` com um ponto turístico visto de quatro lados |
+| `--processos 2` | Limita os núcleos usados. Diminua se faltar memória |
+
 ## Suas viagens
 
-Edite o `voos.json`. O arquivo do repositório traz viagens fictícias, só como exemplo.
+Edite o `voos.json`. O arquivo do repositório traz viagens fictícias, com os oito transportes, e gera o vídeo de exemplo. Um arquivo simples fica assim:
+
+```json
+{
+  "casa": "GRU",
+  "velocidade": 1.0,
+  "nomes": {"GRU": "São Paulo", "CDG": "Paris"},
+  "lugares": {"Londres": {"lat": 51.53, "lon": -0.12, "pais": "GB"}},
+  "pontos": {"CDG": "paris", "Londres": "londres"},
+  "voos": [
+    {"data": "2026-04-02", "de": "GRU", "para": "CDG", "companhia": "LATAM", "aviao": "B787"},
+    {"data": "2026-04-09", "de": "CDG", "para": "Londres", "tipo": "trem-bala"},
+    {"data": "2026-04-12", "de": "Londres", "para": "CDG", "tipo": "trem-bala"},
+    {"data": "2026-04-13", "de": "CDG", "para": "GRU", "companhia": "Air France"}
+  ]
+}
+```
 
 | Campo | O que é |
 | --- | --- |
@@ -153,7 +212,7 @@ O campo `aviao` é opcional. Sem ele, o código escolhe um modelo que a companhi
 
 ### Outros transportes
 
-O campo `tipo` aceita `trem-bala`, `trem`, `carro`, `navio`, `helicóptero` e `balão`. Sem ele, o trecho é um voo.
+O campo `tipo` aceita `trem-bala`, `trem`, `carro`, `ônibus`, `navio`, `helicóptero` e `balão`. Sem ele, o trecho é um voo.
 
 ```json
 {"data": "2026-04-09", "de": "CDG", "para": "Londres", "tipo": "trem-bala"},
@@ -161,7 +220,7 @@ O campo `tipo` aceita `trem-bala`, `trem`, `carro`, `navio`, `helicóptero` e `b
 {"data": "2026-06-09", "de": "Capadócia", "para": "Capadócia", "tipo": "balão", "km": 12}
 ```
 
-- `via`: pontos do caminho, em latitude e longitude. Use para o navio contornar a costa.
+- `via`: pontos do caminho, em latitude e longitude. Use para o navio contornar a costa ou para um trajeto por terra não passar por cima da água.
 - `km`: opcional. Sem ele, a distância é em linha reta ou, com `via`, a do caminho desenhado.
 - Passeio de balão ou helicóptero: repita a cidade em `de` e `para`. Ele dá uma volta sobre a cidade, e só soma km se você informar.
 
@@ -258,15 +317,32 @@ Escreva o nome como está na tabela. Uma companhia fora da lista também funcion
 | Korean Air | A320, B737, A330, A350, B787, B777 |
 | Qantas | B737, A320, A330, B787 |
 
-Se o seu repositório for público, lembre que o `voos.json` mostra onde você esteve e quando. Para não publicar suas viagens, salve em outro arquivo fora do repositório e rode `python gerar.py caminho/meus-voos.json`.
+### Suas viagens ficam com você
+
+Se o seu repositório for público, lembre que o `voos.json` mostra onde você esteve e quando. Para não publicar suas viagens, salve em outro arquivo fora do repositório e rode `python gerar.py caminho/meus-voos.json`. O gerador roda no seu computador e não envia seus dados.
+
+# Como mudar o projeto
+
+| Para mudar | Edite | Depois |
+| --- | --- | --- |
+| Um transporte ou avião | `src/veiculos.py` ou `src/avioes.py` | `python pagina/exportar_modelos.py` |
+| Um ponto turístico | `src/pontos.py` | `python gerar.py --ponto codigo` e `python pagina/exportar_modelos.py` |
+| As viagens de exemplo | `voos.json` | Gere o vídeo, troque `pagina/exemplo.mp4` e rode `python pagina/exportar_modelos.py --mapa` |
+| Só o vídeo, a capa ou o ícone da página | os arquivos em `pagina/` | `python pagina/exportar_modelos.py --versoes` |
+| As cores das rotas | `CORES`, em `src/desenho.py` | `python gerar.py --previa` |
+| O prompt | `README.md` e `index.html` | Confira se os dois ficaram iguais |
+
+O `exportar_modelos.py` atualiza os modelos 3D e o mapa da página, para ela mostrar o mesmo que o vídeo. Para ver a página no computador, rode `python -m http.server` na pasta do projeto e abra `http://localhost:8000`.
 
 ## Arquivos
 
 | Arquivo | O que faz |
 | --- | --- |
 | `index.html` | Página do prompt. Ao mudar o prompt aqui, mude lá também |
-| `pagina/` | Vídeo de exemplo, ícone, modelos 3D e mapa do fundo usados pela página |
+| `pagina/` | Vídeo de exemplo, ícone, modelos 3D e mapa da abertura usados pela página |
+| `exemplo.jpg` e `transportes.jpg` | Imagens deste README |
 | `gerar.py` | Gera a prévia e o vídeo |
+| `voos.json` | Viagens fictícias de exemplo |
 | `companhias.json` | Cores e modelos de cada companhia |
 | `CLAUDE.md` | Passo a passo que o Claude segue quando você usa o prompt |
 | `mapas/` | Imagem de satélite, fronteiras, aeroportos, fontes e bandeiras |

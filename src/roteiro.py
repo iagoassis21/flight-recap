@@ -11,8 +11,9 @@ MESES = "Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro
 MODELOS = ("A320", "B737", "E2", "A330", "A350", "B787", "B777")
 # Trechos sem avião de linha: modelo, por onde vai e a altura do arco em relação à distância.
 OUTROS = {"trem-bala": ("TREM_BALA", "terra", 0), "trem": ("TREM", "terra", 0), "carro": ("CARRO", "terra", 0),
+          "ônibus": ("ONIBUS", "terra", 0),
           "navio": ("NAVIO", "mar", 0), "helicóptero": ("HELICOPTERO", "ar", .13), "balão": ("BALAO", "ar", .10)}
-SEM_ACENTO = {"helicoptero": "helicóptero", "balao": "balão"}
+SEM_ACENTO = {"onibus": "ônibus", "helicoptero": "helicóptero", "balao": "balão"}
 LONGO = .30  # em radianos: a partir de ~1.900 km a câmera mostra o globo
 
 

@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 import avioes
-from veiculos import hx
+from veiculos import hx, suave
 
 RAIO = 104  # raio da base, em pixels
 GRAMA, TERRA, FOLHA = hx("#6FA05A"), hx("#6B4B36"), hx("#3F7D46")
@@ -1039,9 +1039,16 @@ def balao():
     p = Peca(None)
     cores = [hx(c) for c in ("#E5383B", "#FFD23F", "#F7F9FC", "#2F7FD0")]
     perfil = [(.50, .10), (.62, .19), (.80, .35), (.98, .48), (1.16, .56), (1.34, .58), (1.52, .53), (1.66, .43), (1.77, .28), (1.83, .13), (1.85, .001)]
-    p.torno(0, 0, perfil, lambda i: cores[(i // 2) % 4], 32)
-    p.torno(0, 0, [(1.13, .562), (1.13, .575), (1.21, .592), (1.21, .575)], hx("#17325C"), 32)
-    p.torno(0, 0, [(.50, .10), (.44, .085)], hx("#17325C"), 16)
+    z0, r0 = np.array(perfil).T
+    z = np.concatenate([np.linspace(.50, 1.60, 14), 1.60 + .25 * np.sin(np.linspace(0, np.pi / 2, 9)[1:])])
+    r, a = suave(z0, r0, z), np.arange(65) * 2 * np.pi / 64
+    gomo = 1 + .035 * np.abs(np.sin(a * 8))  # 16 gomos estufados, 4 lados em cada
+    P = np.stack([np.outer(r, gomo * np.cos(a)), np.outer(r, gomo * np.sin(a)), np.repeat(z[:, None], 65, 1)], 2)
+    for k in range(len(z) - 1):
+        for i in range(64):
+            p.quad(P[k, i], P[k, i + 1], P[k + 1, i + 1], P[k + 1, i], cores[(i // 4) % 4])
+    p.torno(0, 0, [(1.13, .562), (1.13, .590), (1.21, .606), (1.21, .575)], hx("#17325C"), 64)
+    p.torno(0, 0, [(.50, .104), (.44, .085)], hx("#17325C"), 32)
     for sx in (-1, 1):
         for sy in (-1, 1):
             p.barra((sx * .085, sy * .085, .17), (sx * .068, sy * .068, .50), .008, hx("#3A2E26"), n=4)

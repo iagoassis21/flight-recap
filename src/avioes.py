@@ -5,7 +5,7 @@ import cv2
 import numpy as np
 
 from nativo import compilar
-from veiculos import TAMANHO, VEICULOS
+from veiculos import TAMANHO, VEICULOS, VIDRO, Malha, bordas
 
 lib = compilar("aviao")
 fp = lambda a: a.ctypes.data_as(ctypes.c_void_p)
@@ -114,19 +114,41 @@ def malha(modelo, pintura):
         else:
             rs.append(r); zc.append(0)
 
-    def cor_fuselagem(x, s):
-        d = 1 - x
-        if p["cauda_no_corpo"] and x < m["aft"] - .06 * s:
-            return cauda
-        lo, hi, s0, s1 = (.22, .62, .16, .90) if m["mascara"] else (.28, .56, .30, .84)
-        if nf * lo < d < nf * hi and s0 < s < s1:
-            return ESCURO  # para-brisa
-        if -.62 < x < 1 - nf * 1.15 and .10 < s < .30 and int((x + 2) * 46) % 2:
-            return np.array([.42, .47, .56])  # janelas
-        return BRANCO if s > -.55 else CINZA
+    xs, rs, zc = np.array(xs), np.array(rs), np.array(zc)
+    raio, meio = (lambda x: np.interp(-x, -xs, rs)), (lambda x: np.interp(-x, -xs, zc))
+    M = Malha()
+    M.V, M.C, M.T = V, C, T
+    pele = lambda x, a, fora=0: np.stack(np.broadcast_arrays(x, (raio(x) + fora) * np.cos(a), meio(x) + (raio(x) + fora) * np.sin(a)), -1)
 
-    x2 = np.interp(np.linspace(0, 1, 170), np.linspace(0, 1, len(xs)), xs)
-    torno(V, C, T, x2, np.interp(-x2, -xs, rs), np.interp(-x2, -xs, zc), cor_fuselagem, 44)
+    def peca(d0, d1, a0, a1, cor, canto=0, lados=(1, -1), n=2, k=3, fora=.0025):
+        """Janela ou faixa sobre a fuselagem, entre as posições d0 e d1 e entre os ângulos a0 e a1."""
+        x, enc = bordas(d0, d1, canto, n)
+        f = lambda q: q(x) if callable(q) else np.full(len(x), q)
+        g = enc / np.maximum(raio(x), .01)
+        a = (f(a0) + g)[:, None] + (f(a1) - f(a0) - 2 * g)[:, None] * np.linspace(0, 1, k)
+        for s in lados:
+            M.grade(pele(x[:, None], a, fora) * (1, s, 1), cor)
+
+    # Fuselagem em duas partes, com o corte inclinado onde começa a pintura da cauda.
+    ang = np.linspace(0, 2 * np.pi, 40, endpoint=False)
+    corte = (m["aft"] if p["cauda_no_corpo"] else -1.2) - .06 * np.sin(ang)
+    frente = np.concatenate([xs[:26:2], np.linspace(1 - nf, m["aft"] + .07, 9)[1:]])
+    P = np.stack([pele(np.full(40, x), ang) for x in frente] + ([pele(corte, ang)] if p["cauda_no_corpo"] else [pele(np.full(40, x), ang) for x in np.linspace(m["aft"], -1, 16)]))
+    M.grade(P, np.where((np.sin(ang) > -.55)[:, None], BRANCO, CINZA), True)
+    if p["cauda_no_corpo"]:
+        M.grade(np.stack([pele(corte + (-1 - corte) * q, ang) for q in np.linspace(0, 1, 16)]), cauda, True)
+    vao = .030
+    for x in np.arange(1 - nf * 1.25, m["aft"] + .07, -vao):  # janelas
+        peca(x, x - .015, .14, .33, hx("#33445A"), .004)
+    for x in (1 - nf * 1.05, .02, m["aft"] + .10):  # portas
+        for q in (0, .034):
+            peca(x + .017 - q, x + .014 - q, -.25, .52, hx("#9AA5B4"), 0, k=4)
+        peca(x + .017, x - .020, .50, .53, hx("#9AA5B4"), 0, k=2)
+    if m["mascara"]:
+        peca(1 - nf * .20, 1 - nf * .64, .20, lambda x: 1.15 - 1.1 * (1 - x) + .22, ESCURO, .012, n=7, k=6)
+    else:
+        peca(1 - nf * .26, 1 - nf * .43, .66, 1.52, VIDRO, .006, n=4, k=5)
+        peca(1 - nf * .33, 1 - nf * .52, .30, .62, VIDRO, .006, n=4, k=3)
 
     def cor_asa(k, u):
         if m["ponta"] and k > .80:
@@ -137,12 +159,18 @@ def malha(modelo, pintura):
     L = x0 - x1
     ex = [x0 - .02, x0, x0 - .02, x0 - L * .25, x0 - L * .6, x1, x1 + .01, x1 - .05]
     ez = np.array([.80, .88, .98, 1.06, 1.0, .70, .42, .10]) * er
-    cor_motor = lambda x, s: METAL if x > x0 - .022 else (hx("#6C7480") if x <= x1 + .012 else motor)
     for g in (1, -1):
         placa(V, C, T, refinar(m["asa"]), g, cor_asa)
         placa(V, C, T, refinar(m["estab"]), g, lambda k, u: hx("#D9DEE6") if u < .7 else hx("#B8C0CC"))
-        torno(V, C, T, ex, ez, [z] * 8, cor_motor, 22, g * y)
-        torno(V, C, T, [x0 - .018, x0 - .019], [er * .80, .001], [z] * 2, lambda x, s: ESCURO, 22, g * y)
+        torno(V, C, T, ex[:3][::-1], ez[:3][::-1], [z] * 3, lambda x, s: METAL, 28, g * y)
+        torno(V, C, T, ex[2:6], ez[2:6], [z] * 4, lambda x, s: motor, 28, g * y)
+        torno(V, C, T, ex[5:], ez[5:], [z] * 3, lambda x, s: hx("#59616D"), 20, g * y)
+        torno(V, C, T, [x0 - .020, x0 - .021], [er * .80, .001], [z] * 2, lambda x, s: hx("#232A35"), 28, g * y)
+        torno(V, C, T, [x0 - .021, x0 - .004, x0 + .004], [er * .26, .15 * er, .001], [z] * 3, lambda x, s: METAL, 14, g * y)
+        ya, xa, ca, za, _ = [np.interp(y, [q[0] for q in m["asa"]], [q[k] for q in m["asa"]]) for k in range(5)]
+        suporte = np.array([[(x0 - L * .18, z + er * .9), (xa - ca * .10, za)], [(x1, z + er * .5), (xa - ca * .55, za)]])  # liga o motor à asa
+        for o in (.010, -.010):
+            M.grade(np.stack([suporte[..., 0], np.full((2, 2), g * y + o), suporte[..., 1]], -1), CINZA)
     placa(V, C, T, refinar([(z, x, c, z, e) for z, x, c, e in m["deriva"]]), 1,
           lambda k, u: cauda + (detalhe - cauda) * min(1, max(0, (k + u * .3 - .45) / .45)), True)
 
@@ -156,6 +184,13 @@ def com_normais(V, C, T):
     for j in range(3):
         np.add.at(N, T[:, j], f)
     N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    # Pontos repetidos na emenda de duas peças dividem a mesma luz, menos nas quinas.
+    _, g = np.unique(np.round(V * 2e4).astype(np.int32), axis=0, return_inverse=True)
+    S = np.zeros((g.max() + 1, 3), np.float32)
+    np.add.at(S, g.ravel(), N)
+    S = S[g.ravel()]
+    S /= np.linalg.norm(S, axis=1, keepdims=True) + 1e-12
+    N = np.where(((S * N).sum(1) > .85)[:, None], S, N)
     return V, C, T, N
 
 

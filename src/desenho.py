@@ -17,7 +17,7 @@ CORES = ["#6FD0FF", "#FFD23F", "#FF7A6B", "#8CF08A", "#D79BFF", "#FF9F45"]
 CLARO = (205, 216, 232)
 # Desenho por cima da rota: dormentes do trilho, faixa da estrada e espuma do navio.
 TRACOS = {"trem": (5, (.05, .08, .14), .75, (1, 13)), "trem-bala": (5, (.05, .08, .14), .75, (1, 13)),
-          "carro": (2, (1, 1, 1), .9, (9, 13)), "navio": (3, (1, 1, 1), .85, (1, 9))}
+          "carro": (2, (1, 1, 1), .9, (9, 13)), "ônibus": (2, (1, 1, 1), .9, (9, 13)), "navio": (3, (1, 1, 1), .85, (1, 9))}
 rgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 milhar = lambda n: f"{int(round(n)):,}".replace(",", ".")
 angulo = lambda a, b: math.acos(float(np.clip(a @ b, -1, 1)))
