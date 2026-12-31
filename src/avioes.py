@@ -5,6 +5,7 @@ import cv2
 import numpy as np
 
 from nativo import compilar
+from veiculos import TAMANHO, VEICULOS
 
 lib = compilar("aviao")
 fp = lambda a: a.ctypes.data_as(ctypes.c_void_p)
@@ -92,6 +93,8 @@ def refinar(S, m=5):
 
 @functools.lru_cache(None)
 def malha(modelo, pintura):
+    if modelo in VEICULOS:
+        return com_normais(*VEICULOS[modelo]())
     m, p = MODELOS[modelo], {**PADRAO, **dict(pintura)}
     cauda, detalhe, motor = hx(p["cauda"]), hx(p["detalhe"]), hx(p["motor"])
     r, nf, tf = m["r"], m["nariz"], m["cone"]
@@ -143,6 +146,10 @@ def malha(modelo, pintura):
     placa(V, C, T, refinar([(z, x, c, z, e) for z, x, c, e in m["deriva"]]), 1,
           lambda k, u: cauda + (detalhe - cauda) * min(1, max(0, (k + u * .3 - .45) / .45)), True)
 
+    return com_normais(V, C, T)
+
+
+def com_normais(V, C, T):
     V, C, T = np.array(V, np.float32), np.array(C, np.float32), np.array(T, np.int32)
     N = np.zeros_like(V)
     f = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
@@ -177,7 +184,7 @@ def compor(im, rgba, x, y):
 def desenhar(im, cam, pos, chao, frente, direita, cima, modelo, pintura, escala, foco):
     """Desenha a sombra no chão e o avião em pos, orientado pelos três eixos."""
     V, C, T, N = malha(modelo, pintura)
-    L = MODELOS[modelo]["px"] * escala
+    L = (TAMANHO[modelo] if modelo in VEICULOS else MODELOS[modelo]["px"]) * escala
     if L < 2:
         return
     B = np.stack([frente, direita, cima])

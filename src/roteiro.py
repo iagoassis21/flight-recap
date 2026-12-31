@@ -1,13 +1,15 @@
 """Lê voos.json e monta a linha do tempo: trechos, viagens e movimento da câmera."""
-import csv, json, math
+import gzip, json, math
 
 import numpy as np
 
 from nativo import RAIZ
+from pontos import PONTOS
 
-FPS, FOCO = 30, 2200.0
+FPS, FOCO, PAUSA = 30, 2200.0, 42
 MESES = "Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro".split()
 MODELOS = ("A320", "B737", "E2", "A330", "A350", "B787", "B777")
+TERRA = {"trem-bala": "TREM_BALA", "trem": "TREM", "carro": "CARRO"}
 LONGO = .30  # em radianos: a partir de ~1.900 km a câmera mostra o globo
 
 
@@ -29,18 +31,18 @@ def em(linha, p):
 
 
 def ler_aeroportos(codigos, nomes):
-    achados = {}
-    with open(RAIZ / "dados" / "aeroportos.csv", encoding="utf-8") as f:
-        for l in csv.DictReader(f):
-            if l["iata_code"] in codigos and l["type"] != "closed":
-                achados[l["iata_code"]] = dict(lon=float(l["longitude_deg"]), lat=float(l["latitude_deg"]),
-                    pais=l["iso_country"], cidade=nomes.get(l["iata_code"], l["municipality"]))
-    faltam = set(codigos) - set(achados)
+    todos = json.loads(gzip.decompress((RAIZ / "mapas" / "aeroportos.json.gz").read_bytes()))
+    faltam = codigos - set(todos)
     if faltam:
-        raise SystemExit("Aeroporto não encontrado: " + ", ".join(sorted(faltam)))
-    for a in achados.values():
-        a["p"] = unidade(a["lon"], a["lat"])
-    return achados
+        raise SystemExit("Aeroporto não encontrado: " + ", ".join(sorted(faltam)) + ". Cidades sem aeroporto vão em \"lugares\".")
+    return {c: dict(lon=lon, lat=lat, pais=pais, cidade=nomes.get(c, cidade), p=unidade(lon, lat))
+            for c in codigos for lon, lat, pais, cidade in [todos[c]]}
+
+
+def ler_lugares(lugares, codigos):
+    """Cidades sem aeroporto, com a posição informada no arquivo de voos."""
+    return {n: dict(lon=float(l["lon"]), lat=float(l["lat"]), pais=l["pais"], cidade=l.get("nome", n), lugar=True,
+                    p=unidade(float(l["lon"]), float(l["lat"]))) for n, l in lugares.items() if n in codigos}
 
 
 def ler_companhias(extras):
@@ -68,21 +70,33 @@ class Roteiro:
         if not voos:
             raise SystemExit("Nenhum voo em " + str(arquivo))
         self.casa = cfg.get("casa") or voos[0]["de"]
-        self.aero = ler_aeroportos({v[k] for v in voos for k in ("de", "para")} | {self.casa}, cfg.get("nomes", {}))
+        codigos = {v[k] for v in voos for k in ("de", "para")} | {self.casa}
+        lugares = ler_lugares(cfg.get("lugares", {}), codigos)
+        self.aero = {**ler_aeroportos(codigos - set(lugares), cfg.get("nomes", {})), **lugares}
+        self.pontos = {c: [p] if isinstance(p, str) else p for c, p in cfg.get("pontos", {}).items() if c in codigos}
+        for p in sum(self.pontos.values(), []):
+            if p not in PONTOS:
+                raise SystemExit(f"Ponto turístico não disponível: {p}. Use um destes: " + ", ".join(PONTOS))
         self.vel = float(cfg.get("velocidade", 1))
         self._trechos(voos)
         self._linha_do_tempo()
         self._suavizar()
         self.km = sum(t["km"] for t in self.trechos)
+        self.voos = sum(not t["terra"] for t in self.trechos)
 
     def _trechos(self, voos):
         """Uma viagem nova começa quando um voo sai de casa (ou não continua o anterior)."""
-        self.trechos, viagem, anterior = [], -1, None
+        self.trechos, viagem, anterior, num = [], -1, None, 0
         cias = ler_companhias(self.cfg.get("companhias", {}))
         for v in voos:
             a, b = v["de"], v["para"]
             if a == b:
                 raise SystemExit(f"O voo de {v['data']} sai e chega em {a}.")
+            tipo = v.get("tipo", "voo")
+            if tipo != "voo" and tipo not in TERRA:
+                raise SystemExit(f"Tipo de trecho não disponível: {tipo}. Use voo, " + ", ".join(TERRA))
+            terra = tipo in TERRA
+            num += not terra
             cia = cias.get(v.get("companhia", "").casefold(), {})
             if anterior is None or a == self.casa or a != anterior:
                 viagem += 1
@@ -92,16 +106,16 @@ class Roteiro:
             chao = (np.sin((1 - t) * w) * A + np.sin(t * w) * B) / math.sin(w)
             # Curva de leve para o lado: assim ida e volta não ficam uma sobre a outra.
             chao = norm(chao + (.13 if w < .5 else .03) * w * np.sin(math.pi * t) * norm(np.cross(A, B)))
-            altura = (.17 if w > .3 else .16) * w * np.maximum(np.sin(np.pi * t), 0)**.9
+            altura = np.full((90, 1), .0004) if terra else (.17 if w > .3 else .16) * w * np.maximum(np.sin(np.pi * t), 0)**.9
             self.trechos.append(dict(a=a, b=b, w=w, km=w * 6371, longo=w > LONGO, viagem=viagem,
                 chao=chao, linha=chao * (1 + altura), mes=MESES[int(v["data"][5:7]) - 1],
-                aviao=escolher_aviao(v, cia, w * 6371),
+                terra=terra, tipo=tipo, num=num, aviao=TERRA[tipo] if terra else escolher_aviao(v, cia, w * 6371),
                 pintura=tuple(sorted((k, x) for k, x in cia.items() if k not in ("modelos", "longo")))))
             anterior = b
         # Grupos: trechos curtos seguidos, na mesma viagem, dividem o mesmo enquadramento.
         g, ant = -1, None
         for t in self.trechos:
-            if ant is None or t["longo"] or ant["longo"] or t["viagem"] != ant["viagem"]:
+            if ant is None or t["longo"] or ant["longo"] or t["viagem"] != ant["viagem"] or t["terra"] != ant["terra"]:
                 g += 1
             t["grupo"] = g
             ant = t
@@ -109,16 +123,16 @@ class Roteiro:
         for i in range(g + 1):
             ts = [t for t in self.trechos if t["grupo"] == i]
             cods = list(dict.fromkeys(c for t in ts for c in (t["a"], t["b"])))
-            self.enquadre[i] = (cods,) + self.enquadrar(cods)
+            self.enquadre[i] = (cods,) + self.enquadrar(cods, 8200 if ts[0]["terra"] else 4300)
 
-    def enquadrar(self, cods):
+    def enquadrar(self, cods, perto):
         P = np.array([self.aero[c]["p"] for c in cods])
         c = norm(P.mean(0))
         leste = norm(np.cross([0, 0, 1.0], c))
         norte = np.cross(c, leste)
         x, y = P @ leste, P @ norte
         c = norm(c + leste * (x.max() + x.min()) / 2 + norte * (y.max() + y.min()) / 2)
-        return c, min(4300, 700 / max(np.ptp(x), .01), 860 / max(np.ptp(y), .01))
+        return c, min(perto, 700 / max(np.ptp(x), .01), 860 / max(np.ptp(y), .01))
 
     def _linha_do_tempo(self):
         self.q, self.inicio_viagem, V = [], {}, self.vel
@@ -141,27 +155,50 @@ class Roteiro:
         casa = self.aero[self.casa]
         add(22, unidade(casa["lon"] - 3, casa["lat"] * .8), 700.0, 800.0, leg=-1, p=0.0, viagem=-1)
         self.fim_intro = len(self.q)
-        vistos_por_viagem = {}
-        for i, t in enumerate(self.trechos):
-            nova = t["viagem"] not in self.inicio_viagem
+        vistos_por_viagem, mostrados = {}, set()
+
+        def camera(t):
             _, c, R = self.enquadre[t["grupo"]]
             if t["longo"]:
                 R = max(660.0, min(1500.0, 553 / t["w"]))
                 # A câmera anda só um pouco: quem atravessa a tela é o avião.
                 c = lambda x, g=t["chao"]: norm(em(g, .5 + .36 * (voo_ease(x) - .5)))
-            c0 = c(0) if callable(c) else c
+            return c, R, c(0) if callable(c) else c
+
+        for i, t in enumerate(self.trechos):
+            nova = t["viagem"] not in self.inicio_viagem
+            c, R, c0 = camera(t)
             if nova:
                 self.inicio_viagem[t["viagem"]] = len(self.q)
                 add(9, c0, R, leg=i - 1, p=1.0, viagem=t["viagem"])
             t["f0"] = len(self.q)
             seg = (1.1 + .55 * t["w"]) if t["longo"] else (.75 if t["w"] > .06 else .5)
+            if t["terra"]:
+                seg = 1.15 if t["km"] > 100 else .8
             add(min(seg, 2.0) * FPS, c, R, leg=i, p=voo_ease, viagem=t["viagem"])
             t["f1"] = len(self.q)
             novo = t["b"] not in vistos_por_viagem.setdefault(t["viagem"], {self.casa})
             vistos_por_viagem[t["viagem"]].add(t["b"])
             prox = self.trechos[i + 1] if i + 1 < len(self.trechos) else None
-            muda = prox and (t["longo"] or prox["longo"])
-            add(15 if muda else (9 if novo else 5), c(1) if callable(c) else c, R, leg=i, p=1.0, viagem=t["viagem"])
+            muda = prox and (t["longo"] or prox["longo"] or t["terra"] != prox["terra"])
+            parada, c1 = 15 if muda else (9 if novo else 5), c(1) if callable(c) else c
+            resto = dict(leg=i, p=1.0, viagem=t["viagem"])
+            # Ponto turístico: aparece uma vez, na primeira chegada. Se o enquadramento muda, espera a câmera chegar.
+            ponto = self.pontos.get(t["b"]) if t["b"] not in mostrados else None
+            mostrados.add(t["b"])
+            pausa = PAUSA + 24 * (len(ponto) - 1) if ponto else 0
+            depois = ponto and muda and prox["viagem"] == t["viagem"]
+            t["sai"], t["chega"], t["ponto"] = t["f1"], None, None
+            if ponto and not depois:
+                add(pausa, c1, R, **resto)
+                t["ponto"], t["sai"] = (ponto, t["f1"], len(self.q)), len(self.q)
+            add(parada, c1, R, **resto)
+            if depois:
+                _, R2, c2 = camera(prox)
+                t["chega"] = len(self.q)
+                add(pausa, c2, R2, grupo=prox["grupo"], pausa=pausa, **resto)
+                t["ponto"] = (ponto, t["chega"] - 4, len(self.q))
+            t["texto"] = t["ponto"][2] if ponto else t["f1"] + 3
         self.final = len(self.q)
         P = np.array([self.aero[a]["p"] for a in self.aero])
         meio = norm(P.mean(0) + casa["p"] * .15)
@@ -173,7 +210,7 @@ class Roteiro:
             R, 640.0, leg=len(self.trechos) - 1, p=1.0, viagem=-2)
         deslizar(4, self.trechos[0]["f0"], self.q[2])
         for a, b in zip(self.trechos, self.trechos[1:]):
-            deslizar(a["f1"], b["f0"], self.q[a["f1"] - 1])
+            deslizar(a["sai"], a["chega"] or b["f0"], self.q[a["f1"] - 1])
         deslizar(self.final, self.final + 26, self.q[self.final - 1])
         self.n = len(self.q)
 

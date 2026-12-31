@@ -2,19 +2,22 @@
   "ano": 2026,
   "casa": "GRU",
   "velocidade": 1.0,
-  "nomes": {"LIS": "Lisboa", "CDG": "Paris", "JFK": "Nova York", "HND": "Tóquio", "GIG": "Rio de Janeiro", "SSA": "Salvador"},
+  "nomes": {"CDG": "Paris", "EZE": "Buenos Aires", "GIG": "Rio de Janeiro", "GRU": "São Paulo", "SSA": "Salvador"},
+  "lugares": {
+    "Londres": {"lat": 51.5319, "lon": -0.1263, "pais": "GB"}
+  },
+  "pontos": {"CDG": "paris", "Londres": "londres", "GIG": "rio"},
   "companhias": {},
   "voos": [
-    {"data": "2026-01-10", "de": "GRU", "para": "SSA", "companhia": "LATAM", "aviao": "A320"},
-    {"data": "2026-01-17", "de": "SSA", "para": "GRU", "companhia": "LATAM", "aviao": "A320"},
-    {"data": "2026-03-05", "de": "GRU", "para": "LIS", "companhia": "LATAM", "aviao": "B787"},
-    {"data": "2026-03-08", "de": "LIS", "para": "CDG", "companhia": "Outra", "aviao": "A320"},
-    {"data": "2026-03-15", "de": "CDG", "para": "GRU", "companhia": "LATAM", "aviao": "B787"},
-    {"data": "2026-06-01", "de": "GRU", "para": "JFK", "companhia": "LATAM", "aviao": "B787"},
-    {"data": "2026-06-02", "de": "JFK", "para": "HND", "companhia": "Japan Airlines", "aviao": "A350"},
-    {"data": "2026-06-20", "de": "HND", "para": "JFK", "companhia": "Japan Airlines", "aviao": "A350"},
-    {"data": "2026-06-20", "de": "JFK", "para": "GRU", "companhia": "LATAM", "aviao": "B787"},
+    {"data": "2026-01-10", "de": "GRU", "para": "SSA", "companhia": "GOL", "aviao": "B737"},
+    {"data": "2026-01-17", "de": "SSA", "para": "GRU", "companhia": "GOL", "aviao": "B737"},
+    {"data": "2026-04-05", "de": "GRU", "para": "CDG", "companhia": "Air France", "aviao": "A350"},
+    {"data": "2026-04-09", "de": "CDG", "para": "Londres", "tipo": "trem-bala"},
+    {"data": "2026-04-14", "de": "Londres", "para": "CDG", "tipo": "trem-bala"},
+    {"data": "2026-04-16", "de": "CDG", "para": "GRU", "companhia": "Air France", "aviao": "A350"},
+    {"data": "2026-07-11", "de": "GRU", "para": "EZE", "companhia": "Aerolíneas Argentinas", "aviao": "B737"},
+    {"data": "2026-07-18", "de": "EZE", "para": "GRU", "companhia": "Aerolíneas Argentinas", "aviao": "B737"},
     {"data": "2026-10-09", "de": "GRU", "para": "GIG", "companhia": "Azul", "aviao": "E2"},
-    {"data": "2026-10-12", "de": "GIG", "para": "GRU", "companhia": "Azul", "aviao": "E2"}
+    {"data": "2026-10-12", "de": "GIG", "para": "GRU", "tipo": "carro"}
   ]
 }

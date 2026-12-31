@@ -1,34 +1,22 @@
-"""Baixa e prepara os dados do mapa (ocupa cerca de 1 GB em disco; só precisa rodar uma vez)."""
-import io, math, tarfile, urllib.request
+"""Monta o globo a partir dos arquivos da pasta mapas (ocupa cerca de 700 MB em disco; só roda uma vez).
+
+O gerar.py chama este arquivo sozinho quando precisa. Não usa a internet.
+"""
+import math
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+MAPAS = Path(__file__).parent / "mapas"
 DADOS = Path(__file__).parent / "dados"
-NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
-ARQUIVOS = {
-    # NASA Blue Marble em tiles, empacotado por map-jr/natural-earth-tiles
-    "blue-marble.pmtiles": "https://github.com/map-jr/natural-earth-tiles/releases/download/v1.4.0/blue-marble.pmtiles",
-    "paises_50m.geojson": NE + "ne_50m_admin_0_countries.geojson",
-    "paises_10m.geojson": NE + "ne_10m_admin_0_countries.geojson",
-    "estados_10m.geojson": NE + "ne_10m_admin_1_states_provinces.geojson",
-    "aeroportos.csv": "https://raw.githubusercontent.com/davidmegginson/ourairports-data/main/airports.csv",
-}
-INTER = "https://registry.npmjs.org/@fontsource/inter/-/inter-5.3.2.tgz"
-
-
-def baixar(url):
-    print("baixando", url.rsplit("/", 1)[-1], flush=True)
-    with urllib.request.urlopen(url, timeout=300) as r:
-        return r.read()
 
 
 def tiles(zoom, x0, x1, y0, y1):
     """Junta os tiles de um retângulo em uma imagem só (projeção Web Mercator)."""
     from pmtiles.reader import MmapSource, Reader
 
-    with open(DADOS / "blue-marble.pmtiles", "rb") as f:
+    with open(MAPAS / "blue-marble.pmtiles", "rb") as f:
         leitor = Reader(MmapSource(f))
         img = np.zeros(((y1 - y0 + 1) * 512, (x1 - x0 + 1) * 512, 3), np.uint8)
         for x in range(x0, x1 + 1):
@@ -83,17 +71,8 @@ def preparar_mundo():
 
 def main():
     DADOS.mkdir(exist_ok=True)
-    for nome, url in ARQUIVOS.items():
-        if not (DADOS / nome).exists():
-            (DADOS / nome).write_bytes(baixar(url))
-    if not (DADOS / "inter-800.woff").exists():
-        with tarfile.open(fileobj=io.BytesIO(baixar(INTER))) as t:
-            for peso in (500, 600, 700, 800):
-                f = t.extractfile(f"package/files/inter-latin-{peso}-normal.woff")
-                (DADOS / f"inter-{peso}.woff").write_bytes(f.read())
     if not (DADOS / "mundo5.npy").exists():
         preparar_mundo()
-    print("pronto")
 
 
 if __name__ == "__main__":

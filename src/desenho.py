@@ -1,5 +1,5 @@
 """Desenha um quadro: globo, fronteiras, rotas, etiquetas, avião e textos."""
-import ctypes, json, math, pickle
+import ctypes, gzip, json, math, pickle
 
 import cairocffi as cairo
 import cv2
@@ -7,11 +7,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import avioes
+import pontos as turisticos
 from nativo import RAIZ, compilar
 from roteiro import FOCO, chegada, em, norm, suave, unidade
 
 cv2.setNumThreads(1)
-W, H, DADOS = 1080, 1920, RAIZ / "dados"
+W, H, DADOS, MAPAS = 1080, 1920, RAIZ / "dados", RAIZ / "mapas"
 CORES = ["#6FD0FF", "#FFD23F", "#FF7A6B", "#8CF08A", "#D79BFF", "#FF9F45"]
 CLARO = (205, 216, 232)
 rgb = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
@@ -46,22 +47,21 @@ class Camera:
         return (D <= 0) | (-B - np.sqrt(np.maximum(D, 0)) > L - 1e-3) | (B > 0)
 
 
-def ler_poligonos(nome, filtro=None, minimo=9):
+def ler_poligonos(nome, paises=None, minimo=9):
     out = []
-    for f in json.loads((DADOS / nome).read_text(encoding="utf-8"))["features"]:
-        p, g = f["properties"], f["geometry"]
-        if g is None or (filtro and not filtro(p)):
+    for f in json.loads(gzip.decompress((MAPAS / f"{nome}.json.gz").read_bytes())):
+        if paises is not None and f["pais"] not in paises:
             continue
-        for aneis in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
+        for aneis in ([f["pontos"]] if f["tipo"] == "Polygon" else f["pontos"]):
             if len(aneis[0]) < minimo:
                 continue
             v, corta = [], False
             for r in aneis:
-                a = np.array(r)[:, :2]
+                a = np.array(r)
                 corta |= bool((np.abs(a[:, 0]) > 179.9).any())
                 v.append(unidade(a[:, 0], a[:, 1]))
             c = norm(v[0].mean(0))
-            out.append((p.get("ISO_A2_EH") or p.get("iso_a2"), v, c, math.acos(np.clip((v[0] @ c).min(), -1, 1)), corta))
+            out.append((f["pais"], v, c, math.acos(np.clip((v[0] @ c).min(), -1, 1)), corta))
     return out
 
 
@@ -70,37 +70,52 @@ def preparar(rot):
     (RAIZ / "build").mkdir(exist_ok=True)
     curtos = [t for t in rot.trechos if not t["longo"]]
     cods = {c for t in curtos for c in (t["a"], t["b"])}
-    caixa = None
-    if cods:
-        lon, lat = [rot.aero[c]["lon"] for c in cods], [rot.aero[c]["lat"] for c in cods]
+
+    def recorte(cs):
+        lon, lat = [rot.aero[c]["lon"] for c in cs], [rot.aero[c]["lat"] for c in cs]
         cx = (max(-180, min(lon) - 24), min(180, max(lon) + 24), max(-84, min(lat) - 16), min(84, max(lat) + 22))
-        caixa = tuple(round(v) for v in cx) if cx[1] - cx[0] <= 110 else None
+        return tuple(round(v) for v in cx)
+
+    # Uma região para cada parte do mundo: junta as que cabem em um recorte só.
+    regioes = []
+    for g in dict.fromkeys(t["grupo"] for t in curtos):
+        cs = set(rot.enquadre[g][0])
+        for r in list(regioes):
+            cx = recorte(cs | r)
+            if cx[1] - cx[0] <= 110 and cx[3] - cx[2] <= 100:
+                cs |= r
+                regioes.remove(r)
+        regioes.append(cs)
+    caixas = [cx for cx in map(recorte, regioes) if cx[1] - cx[0] <= 110]
     paises = sorted({rot.aero[c]["pais"] for c in cods})
-    if caixa and not (DADOS / f"perto_{caixa}_0.npy").exists():
-        from baixar_dados import niveis, reprojetar
-        print("preparando a região em alta resolução", flush=True)
+    for caixa in caixas:
+        if (DADOS / f"perto_{caixa}_0.npy").exists():
+            continue
+        from preparar import niveis, reprojetar
+        print("preparando uma região em alta resolução", flush=True)
         b = reprojetar(6, *caixa, 90)
         niveis(cv2.addWeighted(b, 1.7, cv2.GaussianBlur(b, (0, 0), 1.6), -.7, 0), f"perto_{caixa}_", 3)
     arq = RAIZ / "build" / ("fronteiras_" + "".join(paises) + ".pkl")
     if not arq.exists():
         print("preparando as fronteiras", flush=True)
-        arq.write_bytes(pickle.dumps((ler_poligonos("paises_50m.geojson"), ler_poligonos("paises_10m.geojson"),
-            ler_poligonos("estados_10m.geojson", lambda p: p.get("iso_a2") in paises, 30))))
-    return caixa, arq
+        arq.write_bytes(pickle.dumps((ler_poligonos("paises_50m"), ler_poligonos("paises_10m"),
+            ler_poligonos("estados_10m", paises, 30))))
+    return caixas, arq
 
 
 class Desenho:
     def __init__(self, rot):
         self.rot = rot
-        caixa, arq = preparar(rot)
+        caixas, arq = preparar(rot)
         self.p50, self.p10, self.estados = pickle.loads(arq.read_bytes())
         self.mundo = [np.load(DADOS / f"mundo{i}.npy", mmap_mode="r") for i in range(6)]
-        self.perto = [np.load(DADOS / f"perto_{caixa}_{i}.npy", mmap_mode="r") for i in range(3)] if caixa else self.mundo[:1]
         pt = lambda L: (ctypes.c_void_p * len(L))(*[a.ctypes.data for a in L])
         wh = lambda L: (ctypes.c_int * (2 * len(L)))(*[v for a in L for v in (a.shape[1], a.shape[0])])
-        cx = caixa or (999, 1000, 999, 1000)
-        self.args = (pt(self.mundo), wh(self.mundo), 6, pt(self.perto), wh(self.perto), len(self.perto),
-                     (ctypes.c_double * 5)(*cx, 90))
+        self.regioes = []
+        for cx in caixas or [(999, 1000, 999, 1000)]:
+            perto = [np.load(DADOS / f"perto_{cx}_{i}.npy", mmap_mode="r") for i in range(3)] if caixas else self.mundo[:1]
+            self.regioes.append((cx, perto, (pt(self.mundo), wh(self.mundo), 6, pt(perto), wh(perto), len(perto),
+                                             (ctypes.c_double * 5)(*cx, 90))))
         self.lib = compilar("globo")
         self.cache, self.fontes = {}, {}
         a = rot.aero
@@ -111,14 +126,19 @@ class Desenho:
         s = (y * y * (3 - 2 * y) * .74)[:, None, None].astype(np.float32)
         self.sombra = np.repeat(np.repeat(s, W, 1), 3, 2)
 
+    def regiao(self, c):
+        """Recorte em alta resolução mais próximo do centro da câmera."""
+        lon, lat = math.degrees(math.atan2(c[1], c[0])), math.degrees(math.asin(c[2]))
+        return max(self.regioes, key=lambda r: min(lon - r[0][0], r[0][1] - lon, lat - r[0][2], r[0][3] - lat))[2]
+
     # ---------- etiquetas e textos
     def fonte(self, tam, peso=700):
         if (tam, peso) not in self.fontes:
-            self.fontes[tam, peso] = ImageFont.truetype(str(DADOS / f"inter-{peso}.woff"), tam)
+            self.fontes[tam, peso] = ImageFont.truetype(str(MAPAS / f"inter-{peso}.woff"), tam)
         return self.fontes[tam, peso]
 
     def bandeira(self, pais, h):
-        b = Image.open(DADOS / "bandeiras" / f"{pais}.png").convert("RGBA")
+        b = Image.open(MAPAS / "bandeiras" / f"{pais}.png").convert("RGBA")
         b = b.resize((round(b.width * h / b.height), h), Image.LANCZOS)
         m = Image.new("L", (b.width * 4, h * 4), 0)
         ImageDraw.Draw(m).rounded_rectangle((0, 0, b.width * 4 - 1, h * 4 - 1), 16, fill=255)
@@ -132,7 +152,9 @@ class Desenho:
             px = lambda v: round(v * S)
             a, h = self.rot.aero[cod], px(76)
             fc, fn, fg = self.fonte(px(46), 800), self.fonte(px(32), 500), self.bandeira(a["pais"], px(30))
-            lc, ln = fc.getlength(cod), 0 if curta else fn.getlength(a["cidade"]) + px(12)
+            lugar = a.get("lugar")
+            nome = a["cidade"] if lugar else cod
+            lc, ln = fc.getlength(nome), 0 if curta or lugar else fn.getlength(a["cidade"]) + px(12)
             w = int(px(18) + fg.width + px(12) + lc + ln + px(22))
             im = Image.new("RGBA", (w * 3, h * 3), 0)
             ImageDraw.Draw(im).rounded_rectangle((0, 0, w * 3 - 1, h * 3 - 1), px(20) * 3, fill=(8, 14, 26, 205))
@@ -140,8 +162,8 @@ class Desenho:
             d, x = ImageDraw.Draw(im), px(18)
             im.alpha_composite(fg, (x, (h - fg.height) // 2))
             x += fg.width + px(12)
-            d.text((x, h / 2), cod, font=fc, fill="white", anchor="lm")
-            if not curta:
+            d.text((x, h / 2), nome, font=fc, fill="white", anchor="lm")
+            if not curta and not lugar:
                 d.text((x + lc + px(12), h / 2 + px(4)), a["cidade"], font=fn, fill=(214, 224, 238, 255), anchor="lm")
             self.cache[k] = np.array(im)
         return self.cache[k]
@@ -161,6 +183,9 @@ class Desenho:
             cam = Camera(c, R, 820.0)
             pos = {k: cam.projetar(rot.aero[k]["p"][None])[0][0] for k in cods}
             usados = []
+            # Em trem e carro a etiqueta também desvia do caminho, que passa bem perto do chão.
+            caminho = [pos[u["a"]] + (pos[u["b"]] - pos[u["a"]]) * f for u in rot.trechos if u["grupo"] == g and u["terra"]
+                       for f in np.linspace(.1, .9, 9)]
             for k in cods:
                 h, w = self.etiqueta(k).shape[:2]
 
@@ -170,7 +195,8 @@ class Desenho:
                     cobre = sum(max(0, min(x + w, a + c_) - max(x, a)) * max(0, min(y + h, b + d) - max(y, b)) for a, b, c_, d in usados)
                     pontos = sum(x - 20 < q[0] < x + w + 20 and y - 20 < q[1] < y + h + 20 for q in pos.values())
                     para_fora = (pos[k] - np.mean(list(pos.values()), 0)) @ {"l": (-1, 0), "r": (1, 0), "t": (0, -1), "b": (0, 1)}[s]
-                    return fora * 20 + cobre + pontos * 3000 - para_fora
+                    caminhos = sum(x - 12 < q[0] < x + w + 12 and y - 6 < q[1] < y + h + 6 for q in caminho)
+                    return fora * 20 + cobre + pontos * 3000 + caminhos * 1500 - para_fora
                 s = min("lrtb", key=custo)
                 lados[g, k] = s
                 usados.append((*self.posicao(s, *pos[k], w, h), w, h))
@@ -267,7 +293,7 @@ class Desenho:
         fim, voando = vg == -2, li >= 0 and q["p"] < 1
         cam = Camera(rot.C[i], float(rot.R[i]), float(rot.CY[i]))
         im = np.empty((H, W, 4), np.uint8)
-        self.lib.render(im.ctypes.data_as(ctypes.c_void_p), W, H, cam.vetor(), *self.args)
+        self.lib.render(im.ctypes.data_as(ctypes.c_void_p), W, H, cam.vetor(), *self.regiao(rot.C[i]))
         self.fronteiras(im, cam, i)
         im[..., 3] = 255
         k = min(1, (i - rot.final) / 14) * .6 if fim else min(1, max(0, (i - 6) / 14))
@@ -301,6 +327,8 @@ class Desenho:
             if atual:
                 traco(v, 12, (0, 0, 0), .22)
             traco(v, (5 if fim else 7) if atual else 3.5, rgb(CORES[t["viagem"] % len(CORES)]), 1 if atual else .5)
+            if t["terra"] and atual and not fim:  # dormentes do trilho ou faixa da estrada
+                traco(v, 5, (.05, .08, .14), .75, (1, 13)) if t["tipo"] != "carro" else traco(v, 2, (1, 1, 1), .9, (9, 13))
         if voando:
             v = ts[li]["linha"]
             traco(np.vstack([em(v, p)[None], v[int(p * (len(v) - 1)) + 1:]])[::-1], 5, (1, 1, 1), .75, (1, 15))
@@ -333,13 +361,29 @@ class Desenho:
             g.stroke()
         sf.flush()
 
-        self.etiquetas(im, cam, i, li, p, vg, fim, voando)
+        ponto, forca = self.ponto_atual(i, li, fim)
+        self.etiquetas(im, cam, i, li, p, vg, fim, voando, ts[li]["b"] if ponto else None, min(1, forca), len(ponto or ()))
         if not fim:
-            self.aviao(im, cam, i, li, p, voando)
+            self.aviao(im, cam, i, li, p, voando, max(0, 1 - forca * 1.5))
+        if ponto and forca > .02:
+            P = rot.aero[ts[li]["b"]]["p"]
+            x, y = cam.projetar(P[None])[0][0]
+            a, b = ts[li]["ponto"][1:]
+            turisticos.desenhar_todos(im, x, y, ponto, forca, (i - a) / (b - a))
         self.numeros(im, i, li, p, fim, voando)
         return im
 
-    def etiquetas(self, im, cam, i, li, p, vg, fim, voando):
+    def ponto_atual(self, i, li, fim):
+        """Ponto turístico da chegada e o tamanho dele: cresce passando um pouco do ponto e depois encolhe."""
+        if fim or li < 0 or not self.rot.trechos[li]["ponto"]:
+            return None, 0
+        nome, a, b = self.rot.trechos[li]["ponto"]
+        if not a <= i < b:
+            return None, 0
+        t = min(1, (i - a) / 11) - 1
+        return nome, max(0, 1 + 2.6 * t**3 + 1.6 * t * t) * chegada((b - i) / 7)
+
+    def etiquetas(self, im, cam, i, li, p, vg, fim, voando, com_ponto=None, forca=0, n_pontos=1):
         rot, ts = self.rot, self.rot.trechos
 
         def por(c, al, lado, curta=False):
@@ -356,7 +400,17 @@ class Desenho:
                 folga = xx - 36 if lado == "l" else W - 36 - xx - w
                 m = suave(min(1, max(0, (50 - folga) / 110)))
                 xx, yy = xx + (x - w / 2 - xx) * m, yy + (y + 36 - yy) * m
-            self.colar(im, e, min(max(xx, 36), W - 36 - w), yy, al)
+            xx = min(max(xx, 36), W - 36 - w)
+            if com_ponto and c == com_ponto:  # o ponto turístico fica em pé sobre a cidade: a etiqueta desce para baixo dele
+                xx, yy = xx + (min(max(x - w / 2, 36), W - 36 - w) - xx) * forca, yy + (y + 52 - yy) * forca
+            elif com_ponto:  # e as vizinhas que ficariam por baixo dele somem enquanto ele está na tela
+                bx, by = cam.projetar(rot.aero[com_ponto]["p"][None])[0][0]
+                lg = turisticos.largura(n_pontos)
+                if xx < bx + lg and xx + w > bx - lg and yy < by + 135 and yy + h > by - 250:
+                    al *= 1 - forca
+            if not fim:  # não passa por cima do contador
+                al *= min(1, max(0, (1400 - yy - h) / 30))
+            self.colar(im, e, xx, yy, al)
 
         if fim:
             for c in self.no_final:
@@ -367,12 +421,12 @@ class Desenho:
             return
         # Quem aparece: as cidades já visitadas neste enquadramento e o próximo destino.
         n = li if li >= 0 and ts[li]["viagem"] == vg else li + 1
-        g, visto = ts[n]["grupo"], {}
+        g, visto = rot.q[i].get("grupo", ts[n]["grupo"]), {}
         for t in ts:
             if t["grupo"] == g:
                 if not visto:
                     inicio = rot.inicio_viagem[vg]
-                    visto[t["a"]] = (inicio if t["f0"] - inicio <= 12 else t["f0"] - 15) - 6
+                    visto[t["a"]] = (inicio if t["f0"] - inicio <= 12 else t["f0"] - 15 - rot.q[t["f0"] - 1].get("pausa", 0)) - 6
                 if i >= t["f0"]:
                     visto.setdefault(t["b"], t["f0"] + 2)
         for c, f0 in visto.items():
@@ -381,7 +435,7 @@ class Desenho:
                 al *= max(0, 1 - max(0, p - .25) * 4)
             por(c, al, self.lados[g, c])
 
-    def aviao(self, im, cam, i, li, p, voando):
+    def aviao(self, im, cam, i, li, p, voando, tamanho=1):
         ts = self.rot.trechos
         n = li if voando else min(li + 1, len(ts) - 1)
         t, pp = ts[n], (p if voando else (1.0 if li == len(ts) - 1 else 0.0))
@@ -407,6 +461,9 @@ class Desenho:
             if (ant["aviao"], ant["pintura"]) != (t["aviao"], t["pintura"]):  # troca de avião
                 quem = ant if x < .5 else t
                 escala *= abs(1 - 2 * x)
+        if quem["terra"]:
+            escala = escala / (.74 + .60 * alt)
+        escala *= tamanho
         if cam.visivel(pos[None])[0]:
             avioes.desenhar(im, cam, pos * 1.0008, norm(pos) * 1.0002, frente, direita, cima, quem["aviao"], quem["pintura"], escala, FOCO)
 
@@ -415,8 +472,9 @@ class Desenho:
         if not fim:
             al = min(1, max(0, (i - rot.fim_intro + 6) / 12)) * min(1, max(0, (rot.final + 4 - i) / 10))
             km = sum(t["km"] for t in ts[:max(li, 0)]) + (ts[li]["km"] * p if li >= 0 else 0)
-            n = li if voando or (li >= 0 and i < ts[li]["f1"] + 3) else min(li + 1, len(ts) - 1)
-            self.texto(im, f"{ts[n]['mes']}, voo {n + 1} de {len(ts)}", 72, 1412, F(42, 600), al=al)
+            n = li if voando or (li >= 0 and i < ts[li]["texto"]) else min(li + 1, len(ts) - 1)
+            trecho = ts[n]["tipo"] if ts[n]["terra"] else f"voo {ts[n]['num']} de {rot.voos}"
+            self.texto(im, f"{ts[n]['mes']}, {trecho}", 72, 1412, F(42, 600), al=al)
             x = self.hodometro(im, milhar(km), 70, 1522, F(116), al)
             self.texto(im, "km", x + 16, 1522, F(58, 600), CLARO, al)
             return
@@ -433,8 +491,12 @@ class Desenho:
         if voltas >= .1:
             linha(1, f"ou {voltas:.1f}".replace(".", ",") + (" voltas" if voltas >= 1.95 else " volta") + " ao redor da Terra", 540, 1328, F(46, 600), CLARO)
         paises = len({a["pais"] for a in rot.aero.values()})
-        dados = [(len(ts), "voo", "voos"), (len(rot.aero), "aeroporto", "aeroportos"), (paises, "país", "países")]
+        lugares = sum(bool(a.get("lugar")) for a in rot.aero.values())
+        dados = [(rot.voos, "voo", "voos"), (len(rot.aero) - lugares, "aeroporto", "aeroportos"), (paises, "país", "países")]
+        if rot.voos < len(ts):
+            dados.insert(1, (len(ts) - rot.voos, "por terra", "por terra"))
+        colunas, tam = ((150, 385, 670, 925), 38) if len(dados) == 4 else ((215, 540, 865), 42)
         for k, (n, um, varios) in enumerate(dados):
-            x = (215, 540, 865)[k]
+            x = colunas[k]
             linha(2 + k, str(n), x, 1468, F(112))
-            linha(2 + k, um if n == 1 else varios, x, 1524, F(42, 600), CLARO)
+            linha(2 + k, um if n == 1 else varios, x, 1524, F(tam, 600), CLARO)
